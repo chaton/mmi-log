@@ -1,0 +1,12 @@
+# macOS
+.DS_Store
+**/.DS_Store
+
+# Obsidian — état local de session (ne pas exposer l'historique local)
+.obsidian/workspace.json
+.obsidian/workspace-mobile.json
+.trash/
+
+# Fichiers temporaires
+*.tmp
+*~

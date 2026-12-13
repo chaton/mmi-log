@@ -1,0 +1,4044 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PILIER - Tableau de Bord d'Auto-évaluation APC</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><linearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22><stop offset=%220%25%22 stop-color=%22%232563eb%22/><stop offset=%22100%25%22 stop-color=%22%234f46e5%22/></linearGradient><polygon points=%2250,15 15,38 85,38%22 fill=%22url(%23g)%22/><rect x=%2218%22 y=%2239%22 width=%2264%22 height=%226%22 rx=%221.5%22 fill=%22url(%23g)%22/><rect x=%2223%22 y=%2247%22 width=%227%22 height=%2232%22 rx=%221%22 fill=%22url(%23g)%22/><rect x=%2237%22 y=%2247%22 width=%227%22 height=%2232%22 rx=%221%22 fill=%22url(%23g)%22/><rect x=%2251%22 y=%2247%22 width=%227%22 height=%2232%22 rx=%221%22 fill=%22url(%23g)%22/><rect x=%2265%22 y=%2247%22 width=%227%22 height=%2232%22 rx=%221%22 fill=%22url(%23g)%22/><rect x=%2215%22 y=%2281%22 width=%2270%22 height=%226%22 rx=%221.5%22 fill=%22url(%23g)%22/></svg>">
+  <script src="loader.js"></script>
+  <script src="but_mmi_data.js"></script>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+  
+  <style>
+    /* VARIABLES & THEMES */
+    :root {
+      --font-heading: 'Outfit', sans-serif;
+      --font-body: 'Inter', sans-serif;
+      
+      /* Base Colors */
+      --color-primary: #2563eb;
+      --color-primary-hover: #1d4ed8;
+      --color-success: #10b981;
+      --color-warning: #f59e0b;
+      --color-danger: #ef4444;
+      
+      /* Level Colors (MMI Infography) */
+      --color-level-1: #3f84df;      /* Blue */
+      --color-level-2: #40dfb6;      /* Mint Teal */
+      --color-level-3: #f69f24;      /* Amber Orange */
+      
+      /* Pillars Specific Palette */
+      --color-comprendre: #3b82f6;
+      --color-concevoir: #ec4899;
+      --color-exprimer: #8b5cf6;
+      --color-developper: #10b981;
+      --color-entreprendre: #f59e0b;
+      
+      /* Animation speeds */
+      --transition-fast: 0.12s ease;
+      --transition-normal: 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+      
+      /* Brick Heights */
+      --brick-height-full: 20px;
+      --brick-height-half: 12px;
+      --brick-height-empty: 8px;
+    }
+    
+    /* DARK THEME */
+    html[data-theme="dark"] {
+      --bg-app: #06090f;
+      --bg-card: #0d111a;
+      --bg-card-hover: #131926;
+      --bg-input: #090c12;
+      --bg-pill: #1e2638;
+      --border-color: rgba(255, 255, 255, 0.06);
+      --border-color-active: rgba(255, 255, 255, 0.15);
+      --text-main: #f3f4f6;
+      --text-muted: #8e9cae;
+      --text-inverse: #090c12;
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.4);
+      --shadow-lg: 0 12px 36px rgba(0, 0, 0, 0.6);
+      --glass-bg: rgba(6, 9, 15, 0.85);
+      --glass-blur: blur(12px);
+    }
+    
+    /* LIGHT THEME */
+    html[data-theme="light"] {
+      --bg-app: #f1f3f6;
+      --bg-card: #ffffff;
+      --bg-card-hover: #fafafa;
+      --bg-input: #f8fafc;
+      --bg-pill: #e2e8f0;
+      --border-color: rgba(0, 0, 0, 0.08);
+      --border-color-active: rgba(0, 0, 0, 0.16);
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --text-inverse: #ffffff;
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.04);
+      --shadow-lg: 0 12px 36px rgba(0, 0, 0, 0.08);
+      --glass-bg: rgba(241, 243, 246, 0.85);
+      --glass-blur: blur(12px);
+    }
+    
+    /* BASE RESET */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      font-family: var(--font-body);
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.4;
+      transition: background-color var(--transition-normal), color var(--transition-normal);
+      overflow-x: hidden;
+    }
+    
+    a, button, input, textarea {
+      font-family: inherit;
+    }
+    
+    /* SCROLLBAR */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg-app);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--bg-pill);
+      border-radius: 3px;
+    }
+    
+    .container {
+      max-width: 1550px;
+      margin: 0 auto;
+      padding: 0.75rem;
+      width: 100%;
+    }
+    
+    /* HEADER TOOLBAR */
+    header {
+      background: var(--glass-bg);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border-bottom: 1px solid var(--border-color);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    
+    .header-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+      padding: 0.5rem 0;
+    }
+    
+    .logo-area {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+    
+    .logo-icon {
+      width: 32px;
+      height: 32px;
+      background: linear-gradient(135deg, var(--color-primary), var(--color-level-2));
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 800;
+      font-size: 0.85rem;
+      font-family: var(--font-heading);
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
+    }
+    
+    .brand-title h1 {
+      font-family: var(--font-heading);
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    
+    .brand-title p {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+    
+    /* STUDENT PROFILE BADGE */
+    .profile-summary-container {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    .student-profile-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-size: 0.75rem;
+      background-color: var(--bg-pill);
+      padding: 0.4rem 0.75rem;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+      font-weight: 500;
+    }
+    
+    .profile-divider {
+      opacity: 0.25;
+    }
+    
+    .profile-track-badge {
+      background-color: var(--color-primary);
+      color: white;
+      padding: 0.15rem 0.4rem;
+      border-radius: 4px;
+      font-weight: 600;
+      font-size: 0.68rem;
+    }
+    
+    .action-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    
+    /* CONFIGURATION DRAWER (SLIDES DOWN) */
+    .config-drawer {
+      background-color: var(--bg-card);
+      border-bottom: 1px solid var(--border-color);
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height var(--transition-normal), border var(--transition-normal);
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+      z-index: 95;
+      position: relative;
+    }
+    
+    .config-drawer.open {
+      max-height: 480px;
+      border-bottom: 1px solid var(--border-color-active);
+    }
+    
+    .config-drawer-content {
+      padding: 1.25rem 1rem;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+    }
+    
+    @media (min-width: 768px) {
+      .config-drawer-content {
+        grid-template-columns: 240px 240px 1fr;
+      }
+    }
+    
+    .config-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+    
+    .config-input {
+      padding: 0.45rem 0.65rem;
+      border-radius: 6px;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      font-size: 0.8rem;
+      width: 100%;
+    }
+    
+    .config-input:focus {
+      outline: none;
+      border-color: var(--color-primary);
+    }
+    
+    /* TRACK OPTIONS GRID (INSIDE CONFIG DRAWER) */
+    .track-options-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.5rem;
+      width: 100%;
+    }
+    
+    @media (min-width: 1200px) {
+      .track-options-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+    
+    .track-radio-card {
+      position: relative;
+      cursor: pointer;
+    }
+    
+    .track-radio-card input[type="radio"] {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    
+    .track-card-content {
+      display: flex;
+      flex-direction: column;
+      padding: 0.6rem;
+      border-radius: 8px;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-color);
+      transition: all var(--transition-fast);
+      height: 100%;
+    }
+    
+    .track-radio-card:hover .track-card-content {
+      border-color: var(--border-color-active);
+      background-color: var(--bg-card-hover);
+    }
+    
+    .track-radio-card input[type="radio"]:checked + .track-card-content {
+      border-color: var(--color-primary);
+      background-color: rgba(37, 99, 235, 0.04);
+    }
+    
+    .track-card-header {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      margin-bottom: 0.35rem;
+    }
+    
+    .track-card-circle {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 2px solid var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    
+    .track-card-circle::after {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: var(--color-primary);
+      transform: scale(0);
+      transition: transform var(--transition-fast);
+    }
+    
+    .track-radio-card input[type="radio"]:checked + .track-card-content .track-card-circle {
+      border-color: var(--color-primary);
+    }
+    
+    .track-radio-card input[type="radio"]:checked + .track-card-content .track-card-circle::after {
+      transform: scale(1);
+    }
+    
+    .track-card-name {
+      font-size: 0.75rem;
+      font-weight: 700;
+      font-family: var(--font-heading);
+    }
+    
+    .track-pillars-details {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.03);
+      padding-top: 0.35rem;
+    }
+    
+    .track-detail-item {
+      font-size: 0.68rem;
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      color: var(--text-muted);
+    }
+    
+    .track-detail-item strong {
+      color: var(--text-main);
+      font-weight: 600;
+    }
+    
+    /* BTN / UTILITIES */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.35rem 0.65rem;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-card);
+      color: var(--text-main);
+    }
+    
+    .btn:hover {
+      background-color: var(--bg-card-hover);
+      border-color: var(--border-color-active);
+      transform: translateY(-1px);
+    }
+    
+    .btn-primary {
+      background-color: var(--color-primary);
+      color: white;
+      border: none;
+    }
+    
+    .btn-primary:hover {
+      background-color: var(--color-primary-hover);
+    }
+    
+    .btn-danger {
+      background-color: rgba(239, 68, 68, 0.1);
+      border-color: rgba(239, 68, 68, 0.2);
+      color: var(--color-danger);
+    }
+    
+    .btn-danger:hover {
+      background-color: rgba(239, 68, 68, 0.2);
+      border-color: var(--color-danger);
+    }
+    
+    .section-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+    
+    /* 2-COLUMNS MAIN GRID */
+    .main-grid-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+      margin-top: 0.75rem;
+      align-items: stretch;
+    }
+    
+    @media (min-width: 1024px) {
+      body {
+        height: 100vh;
+        overflow: hidden;
+      }
+      main.container {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        padding-bottom: 0.75rem;
+      }
+      .main-grid-layout {
+        grid-template-columns: 1fr 1fr; /* 50% / 50% */
+        gap: 1.5rem;
+        flex: 1;
+        min-height: 0;
+        align-items: stretch;
+      }
+      .pillars-container {
+        height: 100%;
+        overflow-y: auto;
+      }
+      .right-stack-panel {
+        height: 100%;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.85rem;
+      }
+    }
+    
+    /* COLUMN 1: PILLARS GRAPH (LEFT 50%) */
+    .pillars-container {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 0.85rem;
+      box-shadow: var(--shadow-sm);
+      overflow-x: auto;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: repeat(var(--comp-count, 5), 1fr); /* Spans N columns equally */
+      justify-content: center;
+      gap: 8px; /* Slightly wider spacing */
+      align-items: end;
+      width: 100%;
+    }
+    
+    .pillar-column {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      align-self: stretch;
+      justify-content: flex-end;
+    }
+    
+    .pillar-header {
+      text-align: center;
+      padding-bottom: 0.3rem;
+      border-bottom: 2px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.15rem;
+    }
+    
+    .pillar-icon-wrapper {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background-color: var(--bg-pill);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 0.1rem;
+      transition: transform var(--transition-fast);
+    }
+    
+    .pillar-column:hover .pillar-icon-wrapper {
+      transform: scale(1.1);
+    }
+    
+    .pillar-title {
+      font-family: var(--font-heading);
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    
+    .pillar-gauge-container {
+      width: 100%;
+      background-color: var(--bg-pill);
+      height: 4px;
+      border-radius: 2px;
+      overflow: hidden;
+      margin-top: 0.1rem;
+    }
+    
+    .pillar-gauge-fill {
+      height: 100%;
+      width: 0%;
+      transition: width var(--transition-normal);
+      border-radius: 2px;
+    }
+    
+    .pillar-score-text {
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      line-height: 1.3;
+      margin-top: 0.15rem;
+    }
+    
+    .pillar-score-minor {
+      font-size: 0.62rem;
+      font-weight: 500;
+    }
+    
+    /* THE STACK OF BRICKS */
+    .brick-stack {
+      display: flex;
+      flex-direction: column-reverse;
+      gap: 3px;
+      background-color: rgba(0, 0, 0, 0.18);
+      border-radius: 8px;
+      padding: 4px;
+      border: 1px dashed var(--border-color);
+      min-height: 230px;
+      justify-content: flex-start;
+    }
+    
+    /* THE INDIVIDUAL BRICK */
+    .brick {
+      position: relative;
+      width: 100%;
+      border-radius: 4px;
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: height var(--transition-normal), 
+                  opacity var(--transition-normal), 
+                  background-color var(--transition-normal), 
+                  box-shadow var(--transition-fast),
+                  transform var(--transition-fast);
+      user-select: none;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+    }
+    
+    .brick.level-1 { background-color: var(--color-level-1); }
+    .brick.level-2 {
+      background-color: var(--color-level-2);
+      color: var(--text-inverse);
+      text-shadow: none;
+      border: 1px solid rgba(0, 0, 0, 0.04);
+    }
+    .brick.level-3 { background-color: var(--color-level-3); }
+    
+    /* Heights */
+    .brick.state-non-acquis {
+      height: var(--brick-height-empty) !important;
+      opacity: 0.25;
+      color: transparent;
+      text-shadow: none;
+      border-color: transparent;
+    }
+    
+    .brick.state-en-cours {
+      height: var(--brick-height-half) !important;
+      opacity: 0.8;
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.2);
+    }
+    
+    .brick.state-acquis {
+      height: var(--brick-height-full) !important;
+      opacity: 1;
+      box-shadow: 0 0 14px currentColor, inset 0 1px 3px rgba(255, 255, 255, 0.6);
+      background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.25), rgba(0, 0, 0, 0.15));
+      filter: brightness(1.2);
+    }
+    
+    /* Locked/Disabled Brick State */
+    .brick.brick-disabled {
+      background-color: #272f3d !important;
+      color: rgba(255, 255, 255, 0.08) !important;
+      opacity: 0.12 !important;
+      cursor: not-allowed;
+      height: var(--brick-height-empty) !important;
+      border-color: transparent !important;
+      text-shadow: none !important;
+      pointer-events: none;
+    }
+
+    /* Minor / Complementary Brick State */
+    .brick.minor {
+      border: 1px dashed rgba(255, 255, 255, 0.4) !important;
+      background-image: repeating-linear-gradient(45deg, transparent, transparent 4px, rgba(255, 255, 255, 0.05) 4px, rgba(255, 255, 255, 0.05) 8px) !important;
+    }
+    
+    html[data-theme="light"] .brick.minor {
+      border: 1px dashed rgba(0, 0, 0, 0.3) !important;
+      background-image: repeating-linear-gradient(45deg, transparent, transparent 4px, rgba(0, 0, 0, 0.03) 4px, rgba(0, 0, 0, 0.03) 8px) !important;
+    }
+    
+    /* Minor bricks when not acquired should be subtle empty slots */
+    .brick.minor.state-non-acquis {
+      opacity: 0.65 !important;
+      border: 1.2px dashed #818cf8 !important; /* Contrast Indigo 400 for dark mode */
+      background-color: rgba(255, 255, 255, 0.02) !important;
+    }
+
+    html[data-theme="light"] .brick.minor.state-non-acquis {
+      opacity: 0.75 !important;
+      border: 1.2px dashed #4f46e5 !important; /* Contrast Indigo 600 for light mode */
+      background-color: rgba(0, 0, 0, 0.01) !important;
+    }
+    
+    /* Active Selected State */
+    .brick.active {
+      transform: scale(1.05);
+      z-index: 10;
+      border: 2px solid white;
+      box-shadow: 0 0 8px currentColor;
+    }
+    
+    .brick:hover:not(.active):not(.brick-disabled) {
+      opacity: 0.95;
+      transform: translateY(-1px);
+    }
+        /* COLUMN 2: RIGHT STACK PANEL */
+    .right-stack-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      width: 100%;
+    }
+    
+    .right-module-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 0.85rem;
+      box-shadow: var(--shadow-sm);
+    }
+    
+    .indicators-card {
+      flex-shrink: 0;
+    }
+    
+    .ac-trace-card {
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    
+    .ac-eval-card {
+      flex-shrink: 0;
+      transition: opacity var(--transition-normal), filter var(--transition-normal);
+    }
+    
+    .ac-eval-card.disabled {
+      opacity: 0.4;
+      pointer-events: none;
+      filter: grayscale(0.5);
+    }
+    
+    .panel-placeholder {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      height: 100%;
+      min-height: 200px;
+      color: var(--text-muted);
+      gap: 0.65rem;
+      font-size: 0.78rem;
+    }
+    
+    .placeholder-icon {
+      opacity: 0.2;
+    }
+    
+    /* AC INFO BLOCKS */
+    .ac-identity-v4 {
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 0.6rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+    
+    .ac-identity-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    
+    .ac-code-badge-v4 {
+      font-family: var(--font-heading);
+      font-size: 1.15rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+    
+    .ac-desc-text-v4 {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 500;
+      line-height: 1.35;
+    }
+    
+    /* Horizontal evaluation buttons styles */
+    .eval-buttons-container {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+    
+    .eval-btn-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem;
+    }
+    
+    .eval-btn-horizontal {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      padding: 0.5rem;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-input);
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+    
+    .eval-btn-horizontal:hover {
+      background-color: var(--bg-card-hover);
+      border-color: var(--border-color-active);
+    }
+    
+    .eval-btn-horizontal .btn-indicator {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      display: inline-block;
+    }
+    
+    .eval-btn-horizontal.active.btn-non {
+      border-color: var(--color-danger);
+      background-color: rgba(239, 68, 68, 0.1);
+      color: var(--color-danger);
+    }
+    .eval-btn-horizontal.active.btn-non .btn-indicator {
+      background-color: var(--color-danger);
+    }
+    
+    .eval-btn-horizontal.active.btn-encours {
+      border-color: var(--color-warning);
+      background-color: rgba(245, 158, 11, 0.1);
+      color: var(--color-warning);
+    }
+    .eval-btn-horizontal.active.btn-encours .btn-indicator {
+      background-color: var(--color-warning);
+    }
+    
+    .eval-btn-horizontal.active.btn-acquis {
+      border-color: var(--color-success);
+      background-color: rgba(16, 185, 129, 0.1);
+      color: var(--color-success);
+    }
+    .eval-btn-horizontal.active.btn-acquis .btn-indicator {
+      background-color: var(--color-success);
+    }
+    
+    .proofs-textarea-sidebar {
+      width: 100%;
+      flex-grow: 1;
+      min-height: 80px;
+      padding: 0.5rem;
+      border-radius: 6px;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      resize: none;
+      font-size: 0.78rem;
+      line-height: 1.35;
+      font-family: var(--font-body);
+    }
+    .proofs-textarea-sidebar:focus {
+      outline: none;
+      border-color: var(--color-primary);
+    }
+
+    /* FLOATING FEU TRICOLORE */
+    .floating-feu {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color-active);
+      padding: 6px;
+      border-radius: 20px;
+      box-shadow: var(--shadow-lg);
+      z-index: 200;
+      pointer-events: auto;
+      align-items: center;
+    }
+    
+    .feu-btn {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      cursor: pointer;
+      transition: transform var(--transition-fast);
+      padding: 0;
+    }
+    
+    .feu-btn:hover {
+      transform: scale(1.2);
+    }
+    
+    .feu-btn.btn-non { background-color: var(--color-danger); }
+    .feu-btn.btn-encours { background-color: var(--color-warning); }
+    .feu-btn.btn-acquis { background-color: var(--color-success); }
+    
+
+    
+    .saving-indicator {
+      font-size: 0.72rem;
+      color: var(--color-success);
+      display: flex;
+      align-items: center;
+      gap: 0.2rem;
+      opacity: 0;
+      transition: opacity var(--transition-fast);
+    }
+    
+    .saving-indicator.visible {
+      opacity: 1;
+    }
+    
+    /* Proof links styling */
+    .previews-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr) !important;
+      gap: 0.4rem;
+      width: 100%;
+    }
+    .preview-card {
+      display: flex;
+      flex-direction: column;
+      background-color: var(--bg-card);
+      border: 1px dashed var(--border-color);
+      border-radius: 6px;
+      overflow: hidden;
+      height: 110px;
+      box-shadow: var(--shadow-sm);
+      transition: all var(--transition-normal);
+      position: relative;
+    }
+    
+    /* Empty state */
+    .preview-card.state-empty {
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      color: var(--text-muted);
+    }
+    .preview-card.state-empty:hover {
+      border-color: var(--color-primary);
+      color: var(--text-main);
+      background-color: rgba(255, 255, 255, 0.02);
+    }
+    .add-link-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.25rem;
+      font-size: 0.62rem;
+      font-weight: 600;
+      text-align: center;
+      pointer-events: none;
+    }
+    
+    /* Input state */
+    .preview-card.state-input {
+      justify-content: space-between;
+      align-items: stretch;
+      padding: 0.35rem;
+      border: 1px solid var(--color-primary);
+      background-color: var(--bg-input);
+    }
+    .input-state-container {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.25rem;
+    }
+    .input-state-field {
+      width: 100%;
+      font-size: 0.68rem;
+      padding: 0.2rem 0.35rem;
+      border-radius: 4px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+    }
+    .input-state-field:focus {
+      outline: none;
+      border-color: var(--color-primary);
+    }
+    .input-state-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.25rem;
+    }
+    .input-btn {
+      font-size: 0.6rem;
+      padding: 0.15rem 0.35rem;
+      border-radius: 3px;
+      cursor: pointer;
+      border: none;
+      font-weight: 600;
+    }
+    .input-btn-ok {
+      background-color: var(--color-primary);
+      color: white;
+    }
+    .input-btn-cancel {
+      background-color: var(--bg-card);
+      color: var(--text-muted);
+      border: 1px solid var(--border-color);
+    }
+    
+    /* Preview state */
+    .preview-card.state-preview {
+      border: 1px solid var(--border-color);
+      justify-content: flex-start;
+      align-items: stretch;
+    }
+    .preview-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.2rem 0.4rem;
+      background-color: var(--bg-card);
+      border-bottom: 1px solid var(--border-color);
+      font-size: 0.62rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .preview-card-header a {
+      color: var(--color-primary);
+      text-decoration: none;
+      font-weight: 700;
+    }
+    .preview-iframe-wrapper {
+      flex: 1;
+      width: 100%;
+      position: relative;
+      background: white;
+    }
+    .preview-iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: white;
+    }
+    
+    /* TOOLTIP */
+    .ac-tooltip {
+      position: absolute;
+      background: rgba(8, 12, 22, 0.98);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #f3f4f6;
+      padding: 0.5rem 0.7rem;
+      border-radius: 6px;
+      font-size: 0.7rem;
+      max-width: 210px;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+      z-index: 1000;
+      font-family: var(--font-body);
+      line-height: 1.35;
+      opacity: 0;
+      transition: opacity 0.12s ease;
+    }
+    
+    html[data-theme="light"] .ac-tooltip {
+      background: rgba(255, 255, 255, 0.98);
+      border: 1px solid rgba(0, 0, 0, 0.1);
+      color: #1f2937;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.08);
+    }
+    
+    /* GLOBAL PROGRESS */
+    .global-progress-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 0.85rem;
+      margin-top: 1rem;
+      box-shadow: var(--shadow-sm);
+    }
+    
+    .global-progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.35rem;
+    }
+    
+    .global-progress-title {
+      font-family: var(--font-heading);
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    
+    .global-progress-stats {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--color-primary);
+    }
+    
+    .global-progress-bar {
+      height: 8px;
+      background-color: var(--bg-pill);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    
+    .global-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--color-primary), var(--color-level-2), var(--color-level-3));
+      border-radius: 4px;
+      transition: width var(--transition-normal);
+    }
+
+    .metrics-grid-v5 {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+    /* Obsolete polyvalence-bar classes removed - using global-progress-bar */
+    
+    .polyvalence-legend {
+      display: flex;
+      justify-content: flex-start;
+      gap: 1.5rem;
+      margin-top: 0.4rem;
+      font-size: 0.72rem;
+      flex-wrap: wrap;
+    }
+    
+    .legend-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 4px;
+    }
+    
+    /* RESET CONFIRM */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(4px);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--transition-fast);
+    }
+    
+    .modal-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    
+    .modal-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 1rem;
+      max-width: 360px;
+      width: 90%;
+      box-shadow: var(--shadow-lg);
+      transform: translateY(12px);
+      transition: transform var(--transition-fast);
+    }
+    
+    .modal-overlay.active .modal-card {
+      transform: translateY(0);
+    }
+    
+    .modal-title {
+      font-family: var(--font-heading);
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 0.35rem;
+    }
+    
+    .modal-body {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 1.1rem;
+    }
+    
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.4rem;
+    }
+    
+    /* MULTI-SELECT STYLE */
+    .btn.active-multiselect {
+      background-color: var(--color-primary) !important;
+      color: white !important;
+      border-color: var(--color-primary) !important;
+      box-shadow: 0 0 8px rgba(37, 99, 235, 0.4);
+    }
+    
+    .brick.selected-group {
+      border: 2px dashed #ffffff !important;
+      box-shadow: 0 0 10px #ffffff !important;
+      transform: scale(1.03);
+      z-index: 5;
+    }
+    
+    /* PRINT REPORT STYLE */
+    @media print {
+      body {
+        background: white !important;
+        color: black !important;
+      }
+      
+      header, .config-drawer, .action-controls, .dashboard-meta, .detail-panel, .traces-inspector-panel, .global-progress-card, .right-stack-panel, #floating-feu-tricolore {
+        display: none !important;
+      }
+      
+      .container {
+        padding: 0;
+        max-width: 100%;
+      }
+      
+      .main-grid-layout {
+        display: block;
+      }
+      
+      .pillars-container {
+        border: none;
+        box-shadow: none;
+        padding: 0;
+      }
+      
+      .pillars-grid {
+        grid-template-columns: repeat(var(--comp-count, 5), 1fr) !important;
+        gap: 0.4cm;
+      }
+      
+      .brick-stack {
+        background: transparent !important;
+        border: 1px solid #ccc;
+      }
+      
+      .brick {
+        border: 1px solid #999 !important;
+        text-shadow: none !important;
+        color: black !important;
+      }
+      
+      .brick.level-1 { background-color: #e0f2fe !important; }
+      .brick.level-2 { background-color: #d1fae5 !important; }
+      .brick.level-3 { background-color: #fef3c7 !important; }
+      .brick.brick-disabled { display: none !important; }
+      
+      .print-report-section {
+        display: block !important;
+        margin-top: 1.5cm;
+        page-break-before: always;
+      }
+      
+      .print-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 0.5cm;
+      }
+      
+      .print-table th, .print-table td {
+        border: 1px solid #ddd;
+        padding: 6px;
+        text-align: left;
+        font-size: 0.78rem;
+      }
+      
+      .print-table th {
+        background-color: #f2f2f2;
+      }
+    }
+    
+    .print-report-section {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header>
+    <div class="container header-content">
+      <div class="logo-area">
+        <!-- Portique grec à 4 colonnes en SVG -->
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" style="width: 38px; height: 38px; flex-shrink: 0;">
+          <defs>
+            <linearGradient id="logo-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="var(--color-primary, #2563eb)" />
+              <stop offset="100%" stop-color="var(--color-level-2, #4f46e5)" />
+            </linearGradient>
+          </defs>
+          <polygon points="50,15 15,38 85,38" fill="url(#logo-grad)" />
+          <rect x="18" y="39" width="64" height="6" rx="1.5" fill="url(#logo-grad)" />
+          <rect x="23" y="47" width="7" height="32" rx="1" fill="url(#logo-grad)" />
+          <rect x="37" y="47" width="7" height="32" rx="1" fill="url(#logo-grad)" />
+          <rect x="51" y="47" width="7" height="32" rx="1" fill="url(#logo-grad)" />
+          <rect x="65" y="47" width="7" height="32" rx="1" fill="url(#logo-grad)" />
+          <rect x="15" y="81" width="70" height="6" rx="1.5" fill="url(#logo-grad)" />
+        </svg>
+        <div class="brand-title">
+          <div style="display: flex; align-items: center; gap: 0.4rem;">
+            <h1 style="font-family: var(--font-heading); font-size: 1.25rem; font-weight: 800; letter-spacing: 0.02em; margin: 0;">PILIER</h1>
+            <span id="header-diploma-badge" style="font-size: 0.65rem; background: var(--bg-pill); border: 1px solid var(--border-color); color: var(--text-main); font-weight: 700; padding: 0.15rem 0.45rem; border-radius: 12px; margin-top: 1px;">B.U.T. MMI</span>
+          </div>
+          <p style="font-size: 0.7rem; opacity: 0.7; margin-top: 0.15rem; line-height: 1.2;">Portefeuille Individuel de Liaison et d'Individualisation pour l'Évaluation de la Réussite</p>
+        </div>
+      </div>
+      
+      <!-- Student Summary Badge -->
+      <div class="profile-summary-container">
+        <div class="student-profile-badge" id="profile-summary-badge">
+          <span class="profile-name" id="badge-name">Étudiant</span>
+          <span class="profile-divider">|</span>
+          <span class="profile-year" id="badge-year">Année</span>
+          <span class="profile-divider">|</span>
+          <span class="profile-track-badge" id="badge-track">Parcours</span>
+        </div>
+        
+        <!-- Cogwheel Button to Open/Close Config -->
+        <button class="btn btn-primary" id="btn-config-toggle" title="Configurer votre profil (Nom, Année, Spécialisation)" style="padding: 0.45rem;">
+          <svg id="config-cog" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width: 16px; height: 16px; transition: transform var(--transition-normal); transform-origin: center;">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 0 1 1.37.49l1.296 2.247a1.125 1.125 0 0 1-.26 1.43l-1.003.828c-.293.241-.438.613-.43.992a7.723 7.723 0 0 1 0 .255c-.008.378.137.75.43.991l1.004.827c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 0 1-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.47 6.47 0 0 1-.22.128c-.331.183-.581.495-.644.869l-.213 1.281c-.09.543-.56.94-1.11.94h-2.594c-.55 0-1.019-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 0 1-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 0 1-1.369-.49l-1.297-2.247a1.125 1.125 0 0 1 .26-1.43l1.004-.827c.292-.24.437-.613.43-.991a6.936 6.936 0 0 1 0-.255c.007-.38-.138-.751-.43-.992l-1.004-.827a1.125 1.125 0 0 1-.26-1.43l1.297-2.247a1.125 1.125 0 0 1 1.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.086.22-.128.332-.183.582-.495.644-.869l.214-1.28Z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="action-controls">
+
+        <button class="btn" id="btn-theme-toggle" title="Basculer le thème">
+          <svg id="theme-icon-dark" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width: 15px; height: 15px;">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.72 9.72 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 0 0 9.002-5.998Z" />
+          </svg>
+          <svg id="theme-icon-light" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width: 15px; height: 15px; display: none;">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m0 13.5V21M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M3 12h2.25m13.5 0H21M6.28 17.72l-1.42 1.42M17.72 6.28l-1.42 1.42M12 7.5a4.5 4.5 0 1 1-0.001 9.001A4.5 4.5 0 0 1 12 7.5Z" />
+          </svg>
+          <span>Thème</span>
+        </button>
+        <button class="btn" id="btn-export" title="Exporter les données en JSON">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width: 15px; height: 15px;">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
+          </svg>
+          <span>Export</span>
+        </button>
+        <button class="btn" id="btn-import" title="Importer des données JSON">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width: 15px; height: 15px;">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5" />
+          </svg>
+          <span>Import</span>
+        </button>
+        <input type="file" id="file-import-input" style="display: none;" accept=".json">
+        <button class="btn" id="btn-print" title="Imprimer le rapport ou générer PDF">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width: 15px; height: 15px;">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0 1 10.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0 .229 2.523a1.125 1.125 0 0 1-1.12 1.227H7.231c-.617 0-1.11-.497-1.12-1.115L6 18m12.015 0H5.985m12.03 0a2.25 2.25 0 0 0 2.225-2.034L21 9.75a2.25 2.25 0 0 0-2.225-2.215m-13.54 0A2.25 2.25 0 0 0 3.034 9.75L3 15.966a2.25 2.25 0 0 0 2.225 2.034m13.54-10.25h-13.5m13.5 0V6.75A2.25 2.25 0 0 0 16.5 4.5h-9A2.25 2.25 0 0 0 5.25 6.75V7.5" />
+          </svg>
+          <span>PDF</span>
+        </button>
+        <button class="btn btn-danger" id="btn-reset" title="Effacer toutes les données">
+          <span>Reset</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONFIGURATION DRAWER -->
+  <section class="config-drawer" id="config-drawer">
+    <div class="container config-drawer-content">
+      
+      <!-- Col 1: Student Identity -->
+      <div style="display: flex; flex-direction: column; gap: 0.85rem;">
+        <div class="config-field">
+          <label class="section-label" for="student-firstname">Prénom</label>
+          <input type="text" id="student-firstname" class="config-input" placeholder="Ex: Jean">
+        </div>
+        <div class="config-field">
+          <label class="section-label" for="student-lastname">Nom</label>
+          <input type="text" id="student-lastname" class="config-input" placeholder="Ex: Dupont">
+        </div>
+      </div>
+      
+      <!-- Col 2: Email & Year -->
+      <div style="display: flex; flex-direction: column; gap: 0.85rem;">
+        <div class="config-field">
+          <label class="section-label" for="student-email">Adresse e-mail (optionnel)</label>
+          <input type="email" id="student-email" class="config-input" placeholder="Ex: jean.dupont@edu.univ-fcomte.fr">
+        </div>
+        <div class="config-field">
+          <label class="section-label" for="student-year">Année d'étude</label>
+          <select id="student-year" class="config-input">
+            <option value="1">1ère Année (B.U.T. 1)</option>
+            <option value="2">2ème Année (B.U.T. 2)</option>
+            <option value="3">3ème Année (B.U.T. 3)</option>
+          </select>
+        </div>
+      </div>
+      
+      <!-- Col 3: Track selection -->
+      <div class="config-field">
+        <label class="section-label">Votre Spécialisation / Parcours MMI</label>
+        <div class="track-options-grid" id="track-options-container">
+          <!-- Will be generated dynamically -->
+        </div>
+      </div>
+      
+      <!-- Charger structure de diplome / Dossier de sauvegarde -->
+      <div class="config-field" style="margin-top: 0.85rem; display: flex; flex-direction: column; gap: 0.85rem;">
+        <div>
+          <label class="section-label">Structure du Diplôme</label>
+          <select id="select-diploma-source" class="config-input">
+            <!-- Will be generated dynamically -->
+          </select>
+          <input type="file" id="file-import-diploma" accept=".json" style="display: none;">
+        </div>
+        <div>
+          <label class="section-label">Dossier de Sauvegarde Directe</label>
+          <div style="display: flex; gap: 0.5rem; align-items: center; margin-top: 0.2rem;">
+            <button class="btn" id="btn-associate-folder" style="font-size: 0.72rem; padding: 0.35rem 0.65rem;">
+              Associer le dossier __pilier/data
+            </button>
+            <span id="folder-status-text" style="font-size: 0.7rem; opacity: 0.7;">Non associé (sauvegarde via téléchargement)</span>
+          </div>
+        </div>
+      </div>
+      
+    </div>
+  </section>
+
+  <!-- MAIN MAIN LAYOUT -->
+  <main class="container">
+    
+    <!-- 3-COLUMNS GRID -->
+    <div class="main-grid-layout">
+      
+      <!-- COLUMN 1: PILLARS GRAPH (LEFT SHIFTED) -->
+      <section class="pillars-container" aria-label="Cartographie interactive des compétences">
+        <div style="display: flex; justify-content: flex-start; align-items: center; margin-bottom: 0.75rem; flex-shrink: 0;">
+          <button class="btn" id="btn-multiselect-toggle" title="Sélectionner plusieurs briques pour les évaluer en groupe" style="font-size: 0.72rem; padding: 0.35rem 0.6rem;">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width: 14px; height: 14px; margin-right: 4px; display: inline-block; vertical-align: middle;">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5.586a1 1 0 0 1 .707.293l5.414 5.414a1 1 0 0 1 .293.707V19a2 2 0 0 1-2 2Z" />
+            </svg>
+            <span style="vertical-align: middle;">Sélection Groupée</span>
+          </button>
+        </div>
+        <div class="pillars-grid" id="pillars-container-grid">
+          <!-- Populated via Javascript -->
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN: STACKED MODULES (50% width) -->
+      <section class="right-stack-panel" id="right-stack-panel">
+        
+        <!-- Module 1: Progression Indicators -->
+        <div class="right-module-card indicators-card">
+          <div class="global-progress-header">
+            <span class="global-progress-title">Progression Parcours Principal (AC Majeurs)</span>
+            <span class="global-progress-stats" id="global-progress-percent">0%</span>
+          </div>
+          <div class="global-progress-bar">
+            <div class="global-progress-fill" id="global-progress-fill"></div>
+          </div>
+          
+          <div class="global-progress-header" style="margin-top: 0.6rem;">
+            <span class="global-progress-title">Indicateur de Polyvalence (Profil thématique L3)</span>
+            <span class="global-progress-stats" id="polyvalence-progress-percent">0%</span>
+          </div>
+          <div class="global-progress-bar">
+            <div class="global-progress-fill" id="polyvalence-progress-fill" style="background: linear-gradient(90deg, var(--color-level-3, #818cf8), var(--color-primary, #2563eb));"></div>
+          </div>
+          <div class="polyvalence-legend">
+            <!-- Will be generated dynamically -->
+          </div>
+        </div>
+
+        <!-- Module 3: Evaluation Buttons Card -->
+        <div class="right-module-card ac-eval-card disabled" id="ac-eval-card">
+          <span class="section-label" style="display: block; margin-bottom: 0.4rem;">État d'acquisition</span>
+          <div class="eval-btn-group">
+            <button class="eval-btn-horizontal btn-non" data-val="non-acquis">
+              <span class="btn-indicator"></span> Non acquis
+            </button>
+            <button class="eval-btn-horizontal btn-encours" data-val="en-cours">
+              <span class="btn-indicator"></span> En cours
+            </button>
+            <button class="eval-btn-horizontal btn-acquis" data-val="acquis">
+              <span class="btn-indicator"></span> Acquis
+            </button>
+          </div>
+        </div>
+
+        <!-- Module 2: Selected AC Trace (Details & Proofs) -->
+        <div class="right-module-card ac-trace-card" id="ac-trace-card">
+          
+          <!-- Placeholder if no AC is selected -->
+          <div id="right-panel-placeholder" class="panel-placeholder">
+            <svg class="placeholder-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.2" stroke="currentColor" style="width: 38px; height: 38px; color: var(--text-muted);">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.042 9.152c.582.448 1.148.89 1.676 1.345m-1.676-1.345c-.58-.447-1.147-.887-1.676-1.342m1.676 1.345a42.923 42.923 0 0 1-3.353 3.498M16.718 10.5c.578.448 1.142.887 1.673 1.34m-1.673-1.34c-.58-.448-1.146-.89-1.676-1.345m1.676 1.345a42.926 42.926 0 0 1-3.353 3.498m-1.673-4.838c-.582-.447-1.148-.89-1.676-1.345m1.676 1.345c.58.447 1.147.887 1.676 1.342m-1.676-1.345a42.923 42.923 0 0 0-3.353 3.498M8.03 10.5c-.578.448-1.142.887-1.673 1.34m1.673-1.34c.58-.448 1.146-.89 1.676-1.345m-1.676 1.345a42.926 42.926 0 0 0-3.353 3.498m3.353-3.498L12 15m0 0h.008v.008H12V15Zm0 2.25h.008v.008H12v-.008ZM9.75 15h.008v.008H9.75V15Zm0 2.25h.008v.008H9.75v-.008Zm4.5-2.25h.008v.008H14.25V15Zm0 2.25h.008v.008H14.25v-.008Z" />
+            </svg>
+            <p>Sélectionnez un AC du diagramme pour l'évaluer.</p>
+          </div>
+
+          <!-- Active Editor Content -->
+          <div id="right-panel-editor" style="display: none; flex-direction: column; gap: 0.75rem; height: 100%; flex-grow: 1; min-height: 0;">
+            
+            <!-- AC Identity Header -->
+            <div class="ac-identity-v4">
+              <div class="ac-identity-header">
+                <span class="ac-code-badge-v4" id="editor-ac-id">AC11.01</span>
+                <div style="display: flex; gap: 0.3rem;">
+                  <span class="badge" id="editor-ac-level-badge" style="color: white; font-size: 0.65rem; padding: 0.15rem 0.5rem; border-radius: 4px;">Niveau 1</span>
+                  <span class="badge" id="editor-ac-importance-badge" style="font-size: 0.65rem; padding: 0.15rem 0.5rem; border-radius: 4px; font-weight: bold;">Majeur</span>
+                </div>
+              </div>
+              <div class="ac-desc-text-v4" id="editor-ac-desc">
+                Description...
+              </div>
+            </div>
+
+            <!-- Trace Editor (Trace of selected AC) -->
+            <div class="trace-editor-container" style="display: flex; flex-direction: column; gap: 0.4rem; flex-grow: 1; min-height: 0;">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span class="section-label">Preuves & Traces de Portfolio</span>
+                <span class="saving-indicator" id="saving-indicator-v3">
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" style="width: 12px; height: 12px;">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+                  </svg>
+                  Auto-sauvegardé
+                </span>
+              </div>
+              <textarea class="proofs-textarea-sidebar" id="sidebar-ac-proofs" placeholder="Indiquez vos traces : détails du projet, rôle, etc."></textarea>
+
+              <!-- Traces de réalisation -->
+              <div class="proof-links-preview-section" style="margin-top: 0.75rem; display: flex; flex-direction: column; gap: 0.35rem;">
+                <span class="section-label" style="font-size: 0.7rem; opacity: 0.9; display: block; font-weight: 600;">Traces de réalisation</span>
+                <div id="proof-links-grid" style="display: flex; flex-direction: column; gap: 0.35rem;">
+                  <!-- Les traces seront injectées et gérées dynamiquement en JS -->
+                </div>
+                
+                <!-- Bouton / Formulaire d'ajout de trace -->
+                <div id="add-trace-container" style="margin-top: 0.35rem;">
+                  <button id="btn-show-add-trace" class="btn" style="width: 100%; font-size: 0.72rem; padding: 0.35rem 0.5rem; display: flex; align-items: center; justify-content: center; gap: 0.25rem; background-color: var(--bg-pill); color: var(--text-main); border: 1px dashed var(--border-color); border-radius: 6px; cursor: pointer; transition: all var(--transition-fast);">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" style="width: 13px; height: 13px; color: var(--color-primary);">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                    </svg>
+                    <span>Ajouter une trace</span>
+                  </button>
+                  
+                  <div id="add-trace-form" style="display: none; flex-direction: column; gap: 0.35rem; padding: 0.5rem; background-color: var(--bg-pill); border: 1px solid var(--border-color); border-radius: 6px; margin-top: 0.25rem;">
+                    <input type="text" id="trace-title-input" placeholder="Titre de la trace (ex: Dépôt GitHub)" style="width: 100%; font-size: 0.72rem; padding: 0.25rem 0.4rem; border: 1px solid var(--border-color); border-radius: 4px; background-color: var(--bg-card); color: var(--text-main);" required>
+                    <input type="url" id="trace-url-input" placeholder="URL (ex: https://github.com/...)" style="width: 100%; font-size: 0.72rem; padding: 0.25rem 0.4rem; border: 1px solid var(--border-color); border-radius: 4px; background-color: var(--bg-card); color: var(--text-main);">
+                    <div style="display: flex; justify-content: flex-end; gap: 0.25rem;">
+                      <button id="btn-cancel-add-trace" class="input-btn" style="background-color: transparent; border: 1px solid var(--border-color); color: var(--text-muted); font-size: 0.65rem; padding: 0.2rem 0.4rem;">Annuler</button>
+                      <button id="btn-confirm-add-trace" class="input-btn" style="background-color: var(--color-primary); color: white; font-size: 0.65rem; padding: 0.2rem 0.4rem;">OK</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+          </div>
+          
+          <!-- Multiselect Mode Active View -->
+          <div id="right-panel-multiselect" style="display: none; flex-direction: column; gap: 0.75rem; height: 100%; flex-grow: 1; min-height: 0; justify-content: center; align-items: center; text-align: center; color: var(--text-muted);">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.2" stroke="currentColor" style="width: 38px; height: 38px; color: var(--color-primary); margin-bottom: 0.25rem;">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5.586a1 1 0 0 1 .707.293l5.414 5.414a1 1 0 0 1 .293.707V19a2 2 0 0 1-2 2Z" />
+            </svg>
+            <h3 style="font-family: var(--font-heading); font-size: 0.95rem; font-weight: 700; color: var(--text-main);">Sélection Groupée Active</h3>
+            <p style="font-size: 0.78rem; max-width: 280px; margin: 0.25rem 0 0.75rem 0;">Cliquez sur plusieurs briques pour les sélectionner, puis définissez leur état en bas.</p>
+            <div id="multiselect-count-badge" class="badge" style="background-color: var(--bg-pill); color: var(--text-main); font-size: 0.72rem; padding: 0.35rem 0.75rem; border-radius: 20px; font-weight: 600; border: 1px solid var(--border-color);">
+              0 brique(s) sélectionnée(s)
+            </div>
+            <div id="multiselect-list" style="font-size: 0.7rem; max-height: 80px; overflow-y: auto; width: 100%; padding: 0.25rem; display: flex; flex-wrap: wrap; gap: 4px; justify-content: center;">
+              <!-- Selected AC badges injected here -->
+            </div>
+            <button class="btn btn-danger" id="btn-multiselect-clear" style="margin-top: 0.5rem; font-size: 0.72rem;">
+              Tout désélectionner
+            </button>
+          </div>
+          
+        </div>
+
+      </section>
+
+  </main>
+
+
+
+  <!-- CONFIRM RESET MODAL -->
+  <div class="modal-overlay" id="confirm-modal">
+    <div class="modal-card">
+      <h3 class="modal-title">Réinitialiser l'auto-évaluation ?</h3>
+      <p class="modal-body">Cette action effacera définitivement l'ensemble de votre progression ainsi que les preuves d'apprentissage rédigées pour votre démarche portfolio. Cette action est irréversible.</p>
+      <div class="modal-actions">
+        <button class="btn" id="btn-modal-cancel">Annuler</button>
+        <button class="btn btn-primary" id="btn-modal-confirm" style="background-color: var(--color-danger);">Réinitialiser</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONFIRM DIPLOMA CHANGE MODAL -->
+  <div class="modal-overlay" id="diploma-confirm-modal">
+    <div class="modal-card" style="max-width: 480px;">
+      <h3 class="modal-title" style="color: var(--color-exprimer, #8b5cf6);">Changer de diplôme ?</h3>
+      <p class="modal-body" style="font-size: 0.9rem; line-height: 1.5; color: var(--text-secondary, #666); margin-bottom: 1.25rem;">
+        Attention : Le changement de diplôme va réinitialiser vos évaluations car les compétences et les AC diffèrent d'un diplôme à l'autre.<br><br>
+        Voulez-vous <strong>sauvegarder (exporter)</strong> votre travail actuel avant de changer, ou commencer directement avec une <strong>session vierge</strong> ?
+      </p>
+      <div class="modal-actions" style="display: flex; flex-direction: column; gap: 0.5rem; width: 100%;">
+        <button class="btn btn-primary" id="btn-diploma-save-change" style="width: 100%; justify-content: center; background-color: var(--color-exprimer, #8b5cf6);">Sauvegarder mon travail &amp; Changer</button>
+        <button class="btn btn-secondary" id="btn-diploma-discard-change" style="width: 100%; justify-content: center; border: 1px solid #ddd; background: transparent; color: inherit;">Changer sans sauvegarder (Session Vierge)</button>
+        <button class="btn" id="btn-diploma-cancel" style="width: 100%; justify-content: center; background: #eee; color: #333;">Annuler</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FLOATING FEU TRICOLORE -->
+  <div id="floating-feu-tricolore" class="floating-feu" style="display: none;">
+    <button class="feu-btn btn-non" title="Non acquis" data-val="non-acquis"></button>
+    <button class="feu-btn btn-encours" title="En cours d'acquisition" data-val="en-cours"></button>
+    <button class="feu-btn btn-acquis" title="Totalement acquis" data-val="acquis"></button>
+  </div>
+
+  <!-- FLOATING TOOLTIP -->
+  <div id="ac-tooltip" class="ac-tooltip"></div>
+
+  <!-- PRINT-ONLY REPORT BREAKDOWN SECTION -->
+  <section class="print-report-section container">
+    <h2 style="font-family: var(--font-heading); margin-bottom: 0.25cm;">Rapport Synthétique d'Auto-Évaluation B.U.T. MMI</h2>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5cm; margin-bottom: 0.75cm; border: 1px solid #ddd; padding: 0.4cm; border-radius: 6px; font-size: 0.85rem; line-height: 1.5;">
+      <div>
+        <p><strong>Étudiant :</strong> <span id="print-student-name"></span></p>
+        <p><strong>Adresse e-mail :</strong> <span id="print-student-email"></span></p>
+      </div>
+      <div>
+        <p><strong>Année d'étude :</strong> <span id="print-student-year"></span></p>
+        <p><strong>Parcours B.U.T. MMI :</strong> <span id="print-student-track"></span></p>
+      </div>
+    </div>
+    
+    <table class="print-table">
+      <thead>
+        <tr>
+          <th style="width: 15%">Compétence</th>
+          <th style="width: 15%">AC</th>
+          <th style="width: 20%">Statut</th>
+          <th style="width: 50%">Preuves et Traces de Portfolio</th>
+        </tr>
+      </thead>
+      <tbody id="print-table-body">
+        <!-- Filled dynamically before printing -->
+      </tbody>
+    </table>
+  </section>
+
+  <!-- JAVASCRIPT LOGIC -->
+  <script>
+    // -------------------------------------------------------------
+    // DATA DECLARATION (DIPLOME DYNAMIQUE ET CONFIGURABLE)
+    // -------------------------------------------------------------
+    const DEFAULT_DIPLOMA_DATA = {
+  "id": "but_mmi",
+  "title": "B.U.T. Métiers du Multimédia et de l'Internet",
+  "years": [
+    {
+      "id": "1",
+      "label": "1ère Année"
+    },
+    {
+      "id": "2",
+      "label": "2ème Année"
+    },
+    {
+      "id": "3",
+      "label": "3ème Année"
+    }
+  ],
+  "competencies": [
+    {
+      "key": "comprendre",
+      "title": "Comprendre",
+      "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" viewBox=\"0 0 24 24\" stroke-width=\"1.5\" stroke=\"currentColor\" style=\"width:16px;height:16px;\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.43 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z\" /><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z\" /></svg>",
+      "color": "var(--color-comprendre)",
+      "acs": [
+        {
+          "id": "AC11.01",
+          "level": 1,
+          "desc": "S’approprier les bases d’une communication professionnelle et les outils numériques de collaboration."
+        },
+        {
+          "id": "AC11.02",
+          "level": 1,
+          "desc": "Identifier les cibles, les flux d'information et les rôles des acteurs au sein d'une organisation."
+        },
+        {
+          "id": "AC11.03",
+          "level": 1,
+          "desc": "Analyser des produits et des services multimédias sous l’angle de leurs fonctionnalités."
+        },
+        {
+          "id": "AC11.04",
+          "level": 1,
+          "desc": "Appliquer les règles fondamentales du droit de l'information et de la communication."
+        },
+        {
+          "id": "AC11.05",
+          "level": 1,
+          "desc": "Identifier les usages du numérique et les impacts de ses outils sur l'environnement."
+        },
+        {
+          "id": "AC11.06",
+          "level": 1,
+          "desc": "Situer son rôle et sa mission au sein d'une organisation professionnelle."
+        },
+        {
+          "id": "AC21.01",
+          "level": 2,
+          "desc": "Analyser les besoins d'un client et concevoir une stratégie de communication numérique."
+        },
+        {
+          "id": "AC21.02",
+          "level": 2,
+          "desc": "Évaluer la pertinence et l'utilité des produits et des services multimédias."
+        },
+        {
+          "id": "AC21.03",
+          "level": 2,
+          "desc": "Modéliser les parcours utilisateurs et concevoir l'ergonomie (UX) d'un service."
+        },
+        {
+          "id": "AC21.04",
+          "level": 2,
+          "desc": "Définir et analyser des indicateurs de performance (KPI) et d'impact."
+        },
+        {
+          "id": "AC21.05",
+          "level": 2,
+          "desc": "Assurer une veille technologique, méthodologique et réglementaire."
+        }
+      ]
+    },
+    {
+      "key": "concevoir",
+      "title": "Concevoir",
+      "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" viewBox=\"0 0 24 24\" stroke-width=\"1.5\" stroke=\"currentColor\" style=\"width:16px;height:16px;\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M9.53 16.122a3 3 0 0 0-5.78 1.128 2.25 2.25 0 0 1-2.4 2.245 4.5 4.5 0 0 0 8.4-2.245c0-.399-.078-.78-.22-1.128Zm0 0a15.998 15.998 0 0 0 3.388-1.62m-5.072 2.748a15.998 15.998 0 0 0-3.388-1.62m12.442-7.514-.897-.897a2.25 2.25 0 0 0-3.181 0l-9.969 9.97a2.25 2.25 0 0 0 0 3.181l.897.897a2.25 2.25 0 0 0 3.18 0l9.969-9.97a2.25 2.25 0 0 0 0-3.181Z\" /></svg>",
+      "color": "var(--color-concevoir)",
+      "acs": [
+        {
+          "id": "AC12.01",
+          "level": 1,
+          "desc": "Concevoir des architectures d'information et des arborescences logiques."
+        },
+        {
+          "id": "AC12.02",
+          "level": 1,
+          "desc": "Produire des wireframes et des maquettes fonctionnelles pour des interfaces simples."
+        },
+        {
+          "id": "AC12.03",
+          "level": 1,
+          "desc": "Créer des éléments graphiques et visuels (chartes graphiques, logos, illustrations)."
+        },
+        {
+          "id": "AC12.04",
+          "level": 1,
+          "desc": "Rédiger et adapter des contenus textuels pour les médias numériques."
+        },
+        {
+          "id": "AC22.01",
+          "level": 2,
+          "desc": "Concevoir des interfaces utilisateurs esthétiques, ergonomiques et inclusives (UI)."
+        },
+        {
+          "id": "AC22.02",
+          "level": 2,
+          "desc": "Structurer et scénariser des contenus interactifs, multimédias et immersifs."
+        },
+        {
+          "id": "AC22.03",
+          "level": 2,
+          "desc": "Choisir les formats de médias et les technologies adaptés à la diffusion de contenus."
+        },
+        {
+          "id": "AC22.04",
+          "level": 2,
+          "desc": "Concevoir des architectures de bases de données relationnelles pour le web."
+        },
+        {
+          "id": "AC22.05",
+          "level": 2,
+          "desc": "Rédiger des spécifications fonctionnelles et techniques détaillées."
+        },
+        {
+          "id": "AC32.01",
+          "level": 3,
+          "desc": ""
+        },
+        {
+          "id": "AC32.02",
+          "level": 3,
+          "desc": ""
+        },
+        {
+          "id": "AC32.03",
+          "level": 3,
+          "desc": ""
+        },
+        {
+          "id": "AC32.04",
+          "level": 3,
+          "desc": ""
+        }
+      ]
+    },
+    {
+      "key": "exprimer",
+      "title": "Exprimer",
+      "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" viewBox=\"0 0 24 24\" stroke-width=\"1.5\" stroke=\"currentColor\" style=\"width:16px;height:16px;\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M12 18.75a6 6 0 0 0 6-6v-1.5m-6 7.5a6 6 0 0 1-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 0 1-3-3V4.5a3 3 0 1 1 6 0v8.25a3 3 0 0 1-3 3Z\" /></svg>",
+      "color": "var(--color-exprimer)",
+      "acs": [
+        {
+          "id": "AC13.01",
+          "level": 1,
+          "desc": "Rédiger des écrits professionnels, techniques et académiques clairs et structurés."
+        },
+        {
+          "id": "AC13.02",
+          "level": 1,
+          "desc": "Réaliser des captations audio et vidéo en maîtrisant le cadrage et la prise de son de base."
+        },
+        {
+          "id": "AC13.03",
+          "level": 1,
+          "desc": "Écrire des scénarios, storyboards et préparer logistiquement des tournages."
+        },
+        {
+          "id": "AC13.04",
+          "level": 1,
+          "desc": "Réaliser des compositions graphiques et des infographies de communication."
+        },
+        {
+          "id": "AC13.05",
+          "level": 1,
+          "desc": "Mettre en œuvre des techniques de référencement naturel (SEO) fondamentales."
+        },
+        {
+          "id": "AC13.06",
+          "level": 1,
+          "desc": "Communiquer efficacement en langue anglaise dans un contexte professionnel."
+        },
+        {
+          "id": "AC23.01",
+          "level": 2,
+          "desc": "Réaliser des productions audiovisuelles complexes (montage avancé, étalonnage)."
+        },
+        {
+          "id": "AC23.02",
+          "level": 2,
+          "desc": "Concevoir des animations graphiques 2D/3D et du motion design."
+        },
+        {
+          "id": "AC23.03",
+          "level": 2,
+          "desc": "Rédiger des contenus rédactionnels optimisés pour le web et les réseaux sociaux."
+        },
+        {
+          "id": "AC23.04",
+          "level": 2,
+          "desc": "Gérer et animer des communautés en ligne (Community Management)."
+        },
+        {
+          "id": "AC23.05",
+          "level": 2,
+          "desc": "Déployer une stratégie éditoriale cross-canal et cross-média."
+        },
+        {
+          "id": "AC23.06",
+          "level": 2,
+          "desc": "Argumenter, négocier et présenter un projet en langue anglaise."
+        },
+        {
+          "id": "AC33.01",
+          "level": 3,
+          "desc": ""
+        },
+        {
+          "id": "AC33.02",
+          "level": 3,
+          "desc": ""
+        },
+        {
+          "id": "AC33.03",
+          "level": 3,
+          "desc": ""
+        },
+        {
+          "id": "AC33.04",
+          "level": 3,
+          "desc": ""
+        },
+        {
+          "id": "AC33.05",
+          "level": 3,
+          "desc": ""
+        }
+      ]
+    },
+    {
+      "key": "developper",
+      "title": "Développer",
+      "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" viewBox=\"0 0 24 24\" stroke-width=\"1.5\" stroke=\"currentColor\" style=\"width:16px;height:16px;\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M17.25 6.75 22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3-4.5 16.5\" /></svg>",
+      "color": "var(--color-developper)",
+      "acs": [
+        {
+          "id": "AC14.01",
+          "level": 1,
+          "desc": "Écrire des documents web sémantiques en HTML5 et les styliser avec CSS3."
+        },
+        {
+          "id": "AC14.02",
+          "level": 1,
+          "desc": "Programmer des scripts d'interactivité dynamique côté client en JavaScript."
+        },
+        {
+          "id": "AC14.03",
+          "level": 1,
+          "desc": "Installer, configurer et personnaliser un système de gestion de contenu (CMS)."
+        },
+        {
+          "id": "AC14.04",
+          "level": 1,
+          "desc": "Intégrer des interfaces fluides et responsives (Responsive Web Design)."
+        },
+        {
+          "id": "AC14.05",
+          "level": 1,
+          "desc": "Utiliser les outils de gestion de versions de code de manière collaborative (Git)."
+        },
+        {
+          "id": "AC14.06",
+          "level": 1,
+          "desc": "Déployer et héberger un site web statique ou dynamique sur un serveur."
+        },
+        {
+          "id": "AC24.01",
+          "level": 2,
+          "desc": "Développer des applications web dynamiques avec traitement côté serveur (ex: PHP, Node)."
+        },
+        {
+          "id": "AC24.02",
+          "level": 2,
+          "desc": "Concevoir des requêtes asynchrones (fetch, AJAX) et interagir avec des API REST."
+        },
+        {
+          "id": "AC24.03",
+          "level": 2,
+          "desc": "Développer avec des bibliothèques/frameworks modernes (React, Vue, Tailwind, etc.)."
+        },
+        {
+          "id": "AC24.04",
+          "level": 2,
+          "desc": "Développer des applications interactives riches ou des applications mobiles."
+        },
+        {
+          "id": "AC24.05",
+          "level": 2,
+          "desc": "Mettre en œuvre des tests unitaires et automatiser des vérifications de code."
+        },
+        {
+          "id": "AC24.06",
+          "level": 2,
+          "desc": "Mesurer et optimiser les performances de chargement et d'exécution du code."
+        },
+        {
+          "id": "AC34.01",
+          "level": 3,
+          "desc": ""
+        },
+        {
+          "id": "AC34.02",
+          "level": 3,
+          "desc": ""
+        },
+        {
+          "id": "AC34.03",
+          "level": 3,
+          "desc": ""
+        },
+        {
+          "id": "AC34.04",
+          "level": 3,
+          "desc": ""
+        },
+        {
+          "id": "AC34.05",
+          "level": 3,
+          "desc": ""
+        }
+      ]
+    },
+    {
+      "key": "entreprendre",
+      "title": "Entreprendre",
+      "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" fill=\"none\" viewBox=\"0 0 24 24\" stroke-width=\"1.5\" stroke=\"currentColor\" style=\"width:16px;height:16px;\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M20.25 14.15v4.25c0 .621-.504 1.125-1.125 1.125H4.875A1.125 1.125 0 0 1 3.75 18.4v-4.25m16.5 0a2.18 2.18 0 0 0 .75-1.661V8.706c0-1.081-.768-2.015-1.837-2.175a48.114 48.114 0 0 0-3.413-.387m4.5 8.006c-.194.165-.45.258-.717.258H3.75c-.266 0-.523-.093-.717-.258m16.5 0a2.18 2.18 0 0 1-.75-1.661V8.706c0-1.081.768-2.015 1.837-2.175a48.114 48.114 0 0 1 3.413-.387m-18 8.006c.194.165.45.258.717.258h16.5c.266 0 .523-.093.717-.258M3.75 14.15a2.18 2.18 0 0 0-.75-1.661V8.706c0-1.081.768-2.015 1.837-2.175a48.11 48.11 0 0 1 3.413-.387m-3.413 8.006c-.194.165-.45.258-.717.258H3.75c-.266 0-.523-.093-.717-.258m11.25-9.75a2.25 2.25 0 0 0-2.25-2.25h-1.5a2.25 2.25 0 0 0-2.25 2.25v.879a48.79 48.79 0 0 0 6 0v-.879ZM15 3.75H9\" /></svg>",
+      "color": "var(--color-entreprendre)",
+      "acs": [
+        {
+          "id": "AC15.01",
+          "level": 1,
+          "desc": "Analyser le marché du numérique, la concurrence et le ciblage d'audience."
+        },
+        {
+          "id": "AC15.02",
+          "level": 1,
+          "desc": "Modéliser le modèle économique (Business Model) d'un projet numérique."
+        },
+        {
+          "id": "AC15.03",
+          "level": 1,
+          "desc": "Planifier un projet simple (Gantt, allocation de ressources et jalons)."
+        },
+        {
+          "id": "AC15.04",
+          "level": 1,
+          "desc": "Appliquer des méthodes agiles de gestion de projet (Scrum, Kanban)."
+        },
+        {
+          "id": "AC15.05",
+          "level": 1,
+          "desc": "Pitcher et présenter oralement un projet de manière convaincante et synthétique."
+        },
+        {
+          "id": "AC15.06",
+          "level": 1,
+          "desc": "Comprendre les structures de coûts, de revenus et les formes juridiques d'entreprises."
+        },
+        {
+          "id": "AC15.07",
+          "level": 1,
+          "desc": "Analyser l'empreinte environnementale et l'éthique sociétale de services numériques."
+        },
+        {
+          "id": "AC25.01",
+          "level": 2,
+          "desc": "Piloter un projet numérique transverse complexe impliquant plusieurs corps de métier."
+        },
+        {
+          "id": "AC25.02",
+          "level": 2,
+          "desc": "Concevoir un plan marketing digital et une stratégie de conversion (inbound, SEA)."
+        },
+        {
+          "id": "AC25.03",
+          "level": 2,
+          "desc": "Gérer la relation client, de la phase de prospection au devis et contrat."
+        },
+        {
+          "id": "AC25.04",
+          "level": 2,
+          "desc": "Assurer le suivi financier et opérationnel (indicateurs budgétaires) d'un projet."
+        },
+        {
+          "id": "AC25.05",
+          "level": 2,
+          "desc": "Identifier et évaluer les risques juridiques (RGPD, CGU, droits d'auteur)."
+        },
+        {
+          "id": "AC25.06",
+          "level": 2,
+          "desc": "Coordonner et manager une équipe pluridisciplinaire dans un climat collaboratif."
+        },
+        {
+          "id": "AC35.01",
+          "level": 3,
+          "desc": ""
+        },
+        {
+          "id": "AC35.02",
+          "level": 3,
+          "desc": ""
+        },
+        {
+          "id": "AC35.03",
+          "level": 3,
+          "desc": ""
+        },
+        {
+          "id": "AC35.04",
+          "level": 3,
+          "desc": ""
+        }
+      ]
+    }
+  ],
+  "tracks": [
+    {
+      "id": "dev",
+      "label": "Développement Web",
+      "description": "Développement d'applications web et mobiles, DevOps et bases de données.",
+      "mapping": {
+        "major": [
+          "developper",
+          "entreprendre"
+        ],
+        "minor": [
+          "concevoir",
+          "exprimer"
+        ]
+      },
+      "ac3Descs": {
+        "AC32.01": "Concevoir des architectures applicatives web ou mobiles robustes et scalables.",
+        "AC32.02": "Modéliser et concevoir des bases de données complexes, distribuées ou non-relationnelles.",
+        "AC32.03": "Élaborer des spécifications d'APIs et documenter des protocoles d'échange de données.",
+        "AC32.04": "Concevoir des solutions interactives innovantes exploitant des objets connectés (IoT).",
+        "AC33.01": "Documenter techniquement son code et ses choix d'architecture.",
+        "AC33.02": "Expliquer et vulgariser des choix techniques complexes à des interlocuteurs non-développeurs.",
+        "AC33.03": "Réaliser une veille technologique active et rédiger des rapports d'opportunité.",
+        "AC33.04": "Défendre ses choix de pile technologique lors de revues de code ou devant un client.",
+        "AC33.05": "Produire des démonstrateurs techniques (Proof of Concept) pour valider un usage.",
+        "AC34.01": "Développer des applications web fullstack performantes en utilisant des frameworks avancés.",
+        "AC34.02": "Développer des applications mobiles natives ou cross-platform réactives.",
+        "AC34.03": "Mettre en œuvre des pipelines d'intégration et de déploiement continus (CI/CD).",
+        "AC34.04": "Développer des services web temps réel (WebSockets, Server-Sent Events) sécurisés.",
+        "AC34.05": "Auditer et optimiser la sécurité, l'accessibilité (RGAA) et le SEO technique.",
+        "AC35.01": "Évaluer la faisabilité technique d'un produit numérique et en estimer la charge.",
+        "AC35.02": "Assurer la maintenance applicative corrective et évolutive d'un système.",
+        "AC35.03": "Piloter le cycle de vie d'un produit logiciel (Product Backlog, User Stories).",
+        "AC35.04": "Contribuer à des projets de code open-source ou collaborer dans un écosystème."
+      }
+    },
+    {
+      "id": "crea",
+      "label": "Création Numérique",
+      "description": "Création visuelle, direction artistique, design d'interaction et motion design.",
+      "mapping": {
+        "major": [
+          "exprimer",
+          "entreprendre"
+        ],
+        "minor": [
+          "concevoir",
+          "developper"
+        ]
+      },
+      "ac3Descs": {
+        "AC32.01": "Concevoir une direction artistique originale pour un projet multimédia d'envergure.",
+        "AC32.02": "Scénariser des expériences immersives complexes (AR, VR, 3D temps réel).",
+        "AC32.03": "Concevoir des chartes graphiques complexes adaptées à de multiples formats.",
+        "AC32.04": "Concevoir des chartes d'animation (motion design) et de micro-interactions d'interfaces.",
+        "AC33.01": "Réaliser des compositions graphiques sophistiquées mêlant illustration et typographie.",
+        "AC33.02": "Produire des animations graphiques 2D/3D (motion design) de niveau professionnel.",
+        "AC33.03": "Réaliser des productions audiovisuelles élaborées (effets spéciaux, étalonnage avancé).",
+        "AC33.04": "Créer des identités sonores originales et réaliser du sound design interactif.",
+        "AC33.05": "Piloter la création visuelle d'un produit de la pré-production à la livraison.",
+        "AC34.01": "Développer des interfaces interactives riches axées sur l'expérience créative (WebGL, Canvas).",
+        "AC34.02": "Créer des prototypes d'interactions complexes avec des outils de maquettage ou de code.",
+        "AC34.03": "Intégrer des animations fluides et performantes en CSS et JS (ex: GSAP).",
+        "AC34.04": "Configurer et optimiser la chaîne d'intégration d'actifs 3D ou multimédias.",
+        "AC34.05": "Développer des thèmes et templates sur-mesure respectant une charte graphique complexe.",
+        "AC35.01": "Valoriser et vendre son profil créatif et ses productions artistiques (Portfolio, book).",
+        "AC35.02": "Estimer et facturer des prestations de création artistique (droits d'auteur, cession).",
+        "AC35.03": "Répondre à des appels d'offres créatifs en rédigeant des notes d'intention artistique.",
+        "AC35.04": "Gérer la propriété intellectuelle et les droits d'exploitation des créations artistiques."
+      }
+    },
+    {
+      "id": "strat",
+      "label": "Stratégie de Com & UX",
+      "description": "Stratégie de communication numérique, marketing digital, UX strategy et design de service.",
+      "mapping": {
+        "major": [
+          "concevoir",
+          "entreprendre"
+        ],
+        "minor": [
+          "developper",
+          "exprimer"
+        ]
+      },
+      "ac3Descs": {
+        "AC32.01": "Concevoir des stratégies d'expérience utilisateur (UX Strategy) alignées business.",
+        "AC32.02": "Concevoir des architectures d'information complexes pour portails web.",
+        "AC32.03": "Modéliser des parcours utilisateurs omnicanaux et concevoir des chartes ergonomiques.",
+        "AC32.04": "Concevoir des dispositifs d'aide à la décision basés sur la donnée utilisateur (Analytics).",
+        "AC33.01": "Rédiger des recommandations stratégiques, des chartes éditoriales et de contenu.",
+        "AC33.02": "Créer des supports de communication visuels d'envergure pour valoriser une marque.",
+        "AC33.03": "Produire des contenus éditoriaux multimédias à forte valeur ajoutée.",
+        "AC33.04": "Animer des ateliers de co-conception (Design Thinking) avec clients ou utilisateurs.",
+        "AC33.05": "Concevoir et animer des campagnes de relations presse ou d'influence.",
+        "AC34.01": "Configurer des outils d'analyse d'audience avancés (Google Analytics, Matomo).",
+        "AC34.02": "Intégrer et personnaliser des outils de marketing automation et d'e-mailing.",
+        "AC34.03": "Créer des prototypes fonctionnels rapides pour mener des tests utilisateurs d'utilisabilité.",
+        "AC34.04": "Optimiser le référencement naturel (SEO) sémantique et la stratégie de contenu.",
+        "AC34.05": "Déployer des tests A/B pour optimiser les taux de conversion d'entonnoirs.",
+        "AC35.01": "Concevoir et piloter des plans marketing digitaux globaux avec allocation budgétaire.",
+        "AC35.02": "Mener des recherches utilisateurs poussées (interviews, tests d'utilisabilité).",
+        "AC35.03": "Définir la stratégie de marque et piloter l'e-réputation et la communication.",
+        "AC35.04": "Concevoir, tester et valider un nouveau concept de business numérique (Lean Startup, MVP)."
+      }
+    }
+  ]
+};
+    
+    let diplomaData = (window.DIPLOMAS_DATA && window.DIPLOMAS_DATA[window.DEFAULT_DIPLOMA_ID || 'but_mmi']) ? window.DIPLOMAS_DATA[window.DEFAULT_DIPLOMA_ID || 'but_mmi'] : DEFAULT_DIPLOMA_DATA;
+    
+    // Dynamic variables populated by initializeDiploma()
+    let MMI_DATA = {};
+    let TRACKS_AC3_DESCS = {};
+    let TRACKS_L3_MAPPING = {};
+    let TRACKS_LABEL_FR = {};
+    let YEARS_LABEL_FR = {};
+    let customLoadedDiplomaData = null;
+    
+    let pendingDiplomaData = null;
+    let pendingSelectValue = "";
+
+    // IndexedDB Helper for Directory Handle (File System Access API)
+    const DB_NAME = "PilierFSDatabase";
+    const STORE_NAME = "handles";
+    const KEY_NAME = "dir_handle";
+
+    function getDB() {
+      return new Promise((resolve, reject) => {
+        const request = indexedDB.open(DB_NAME, 1);
+        request.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME);
+          }
+        };
+        request.onsuccess = (e) => resolve(e.target.result);
+        request.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    async function saveDirectoryHandle(handle) {
+      const db = await getDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        const store = tx.objectStore(STORE_NAME);
+        const req = store.put(handle, KEY_NAME);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function getDirectoryHandle() {
+      try {
+        const db = await getDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, "readonly");
+          const store = tx.objectStore(STORE_NAME);
+          const req = store.get(KEY_NAME);
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function verifyPermission(fileHandle, readWrite) {
+      const options = {};
+      if (readWrite) {
+        options.mode = 'readwrite';
+      }
+      if ((await fileHandle.queryPermission(options)) === 'granted') {
+        return true;
+      }
+      if ((await fileHandle.requestPermission(options)) === 'granted') {
+        return true;
+      }
+      return false;
+    }
+
+    function initializeDiploma(data) {
+      if (!data || !data.competencies || !data.tracks) {
+        console.error("Invalid diploma data structure");
+        return;
+      }
+      diplomaData = data;
+      
+      // Update page title
+      document.title = `PILIER - ${data.title}`;
+      const badgeEl = document.getElementById("header-diploma-badge");
+      if (badgeEl) badgeEl.innerText = data.title;
+      
+      // Reconstruct MMI_DATA
+      MMI_DATA = { competencies: {} };
+      data.competencies.forEach(comp => {
+        MMI_DATA.competencies[comp.key] = {
+          key: comp.key,
+          title: comp.title,
+          icon: comp.icon,
+          color: comp.color,
+          acs: comp.acs.map(ac => ({
+            id: ac.id,
+            level: ac.level,
+            desc: ac.desc
+          }))
+        };
+      });
+
+      // Reconstruct track maps
+      TRACKS_AC3_DESCS = {};
+      TRACKS_L3_MAPPING = {};
+      TRACKS_LABEL_FR = {};
+      data.tracks.forEach(track => {
+        TRACKS_AC3_DESCS[track.id] = track.ac3Descs || {};
+        TRACKS_L3_MAPPING[track.id] = {
+          major: track.mapping.major,
+          minor: track.mapping.minor
+        };
+        TRACKS_LABEL_FR[track.id] = track.label;
+      });
+
+      // Reconstruct years map
+      YEARS_LABEL_FR = {};
+      data.years.forEach(yr => {
+        YEARS_LABEL_FR[yr.id] = yr.label;
+      });
+
+      // CSS Custom property & styles updates
+      updateDynamicCSSColors();
+
+      // Dynamic UI controls generation
+      rebuildDynamicUIInputs();
+      
+      // Safety check profile
+      ensureValidProfile();
+      
+      // Re-render
+      renderPillars();
+      updateGlobalMetrics();
+      updateProfileBadges();
+    }
+
+    function updateDynamicCSSColors() {
+      let styleEl = document.getElementById("dynamic-competency-colors");
+      if (!styleEl) {
+        styleEl = document.createElement("style");
+        styleEl.id = "dynamic-competency-colors";
+        document.head.appendChild(styleEl);
+      }
+      
+      let cssRules = ":root {\n";
+      diplomaData.competencies.forEach(comp => {
+        cssRules += `  --color-${comp.key}: ${comp.color};\n`;
+      });
+      // Set grid columns
+      cssRules += `  --comp-count: ${diplomaData.competencies.length};\n`;
+      cssRules += "}\n";
+      
+      diplomaData.competencies.forEach(comp => {
+        cssRules += `.color-${comp.key} { color: ${comp.color}; }\n`;
+        cssRules += `.bg-${comp.key} { background-color: ${comp.color}; }\n`;
+      });
+      
+      styleEl.innerHTML = cssRules;
+    }
+
+    function rebuildDynamicUIInputs() {
+      // 1. Rebuild Year select dropdown
+      const selectYear = document.getElementById("student-year");
+      if (selectYear) {
+        selectYear.innerHTML = "";
+        diplomaData.years.forEach(yr => {
+          const opt = document.createElement("option");
+          opt.value = yr.id;
+          opt.innerText = yr.label;
+          selectYear.appendChild(opt);
+        });
+      }
+
+      // 2. Rebuild Track Radio Cards
+      const trackOptionsContainer = document.getElementById("track-options-container");
+      if (trackOptionsContainer) {
+        trackOptionsContainer.innerHTML = "";
+        diplomaData.tracks.forEach((track, idx) => {
+          const label = document.createElement("label");
+          label.className = "track-radio-card";
+          
+          const input = document.createElement("input");
+          input.type = "radio";
+          input.name = "mmi-track";
+          input.value = track.id;
+          if (studentProfile.track === track.id || (!studentProfile.track && idx === 0)) {
+            input.checked = true;
+          }
+          
+          input.addEventListener("change", (e) => {
+            studentProfile.track = e.target.value;
+            updateProfileBadges();
+            saveState();
+            
+            panelEditor.style.display = "none";
+            panelPlaceholder.style.display = "flex";
+            selectedAcId = null;
+            toggleMultiSelectMode(false);
+            
+            const feu = document.getElementById("floating-feu-tricolore");
+            if (feu) feu.style.display = "none";
+            
+            renderPillars(); 
+            updateGlobalMetrics();
+          });
+          
+          const content = document.createElement("div");
+          content.className = "track-card-content";
+          
+          const header = document.createElement("div");
+          header.className = "track-card-header";
+          
+          const circle = document.createElement("div");
+          circle.className = "track-card-circle";
+          
+          const name = document.createElement("span");
+          name.className = "track-card-name";
+          name.innerText = track.label;
+          
+          header.appendChild(circle);
+          header.appendChild(name);
+          
+          const details = document.createElement("div");
+          details.className = "track-pillars-details";
+          
+          const getCompNames = (keys) => {
+            return keys.map(k => {
+              const c = diplomaData.competencies.find(x => x.key === k);
+              return c ? c.title : k;
+            }).join(", ");
+          };
+          
+          const majorItem = document.createElement("span");
+          majorItem.className = "track-detail-item";
+          majorItem.innerHTML = `<strong>Majeur (L3) :</strong> ${getCompNames(track.mapping.major)}`;
+          
+          const minorItem = document.createElement("span");
+          minorItem.className = "track-detail-item";
+          minorItem.innerHTML = `<strong>Complémentaire (L3) :</strong> ${getCompNames(track.mapping.minor)}`;
+          
+          details.appendChild(majorItem);
+          details.appendChild(minorItem);
+          
+          content.appendChild(header);
+          content.appendChild(details);
+          
+          label.appendChild(input);
+          label.appendChild(content);
+          
+          trackOptionsContainer.appendChild(label);
+        });
+      }
+      
+      // 3. Rebuild Polyvalence Bar (Obsolete - dynamic segments removed in favor of a solid progress bar)
+      const polyBar = document.getElementById("polyvalence-bar");
+      if (polyBar) polyBar.remove(); // Safety clean-up if present
+      
+      // 4. Rebuild Polyvalence Legend
+      const polyLegend = document.querySelector(".polyvalence-legend");
+      if (polyLegend) {
+        polyLegend.innerHTML = "";
+        diplomaData.competencies.forEach(comp => {
+          const l3Count = comp.acs.filter(ac => ac.level === 3).length;
+          const span = document.createElement("span");
+          span.id = `poly-legend-item-${comp.key}`;
+          span.innerHTML = `<span class="legend-dot" style="background-color: ${comp.color};"></span>${comp.title} L3 : <span id="poly-val-${comp.key}">0/${l3Count}</span>`;
+          polyLegend.appendChild(span);
+        });
+      }
+    }
+
+    function requestDiplomaChange(data, selectVal) {
+      if (Object.keys(userEvaluations).length === 0) {
+        applyDiplomaChange(data, selectVal, false);
+        return;
+      }
+      pendingDiplomaData = data;
+      pendingSelectValue = selectVal;
+      const modal = document.getElementById("diploma-confirm-modal");
+      if (modal) modal.classList.add("active");
+    }
+
+    function applyDiplomaChange(data, selectVal, exportFirst) {
+      if (exportFirst) {
+        exportDataJSON();
+      }
+      
+      userEvaluations = {};
+      
+      const defaultTrack = data.tracks[0]?.id || "dev";
+      const defaultYear = data.years[0]?.id || "1";
+      
+      studentProfile = {
+        firstname: "Étudiant",
+        lastname: data.title.split(" ").slice(-1)[0] || "Diplôme",
+        email: "",
+        year: defaultYear,
+        track: defaultTrack
+      };
+      
+      if (selectVal === "custom-loaded") {
+        customLoadedDiplomaData = data;
+        const selectEl = document.getElementById("select-diploma-source");
+        if (selectEl) {
+          let customOpt = Array.from(selectEl.options).find(o => o.value === "custom-loaded");
+          if (!customOpt) {
+            customOpt = document.createElement("option");
+            customOpt.value = "custom-loaded";
+            selectEl.add(customOpt, selectEl.options[1]);
+          }
+          customOpt.innerText = `Chargé : ${data.title}`;
+        }
+      }
+      
+      initializeDiploma(data);
+      
+      const selectEl = document.getElementById("select-diploma-source");
+      if (selectEl) selectEl.value = selectVal;
+      
+      saveState();
+      
+      const inputFirstname = document.getElementById("student-firstname");
+      const inputLastname = document.getElementById("student-lastname");
+      const inputEmail = document.getElementById("student-email");
+      if (inputFirstname) inputFirstname.value = studentProfile.firstname;
+      if (inputLastname) inputLastname.value = studentProfile.lastname;
+      if (inputEmail) inputEmail.value = studentProfile.email;
+      
+      const modal = document.getElementById("diploma-confirm-modal");
+      if (modal) modal.classList.remove("active");
+      
+      pendingDiplomaData = null;
+      pendingSelectValue = "";
+    }
+
+    function cancelDiplomaChange() {
+      const selectEl = document.getElementById("select-diploma-source");
+      if (selectEl) {
+        selectEl.value = (diplomaData && diplomaData.id) ? (diplomaData.id === "but_mmi" ? "but_mmi" : (customLoadedDiplomaData && diplomaData.id === customLoadedDiplomaData.id ? "custom-loaded" : diplomaData.id)) : "but_mmi";
+      }
+      const modal = document.getElementById("diploma-confirm-modal");
+      if (modal) modal.classList.remove("active");
+      
+      pendingDiplomaData = null;
+      pendingSelectValue = "";
+    }
+
+    function getAcCategory(acId, track) {
+      let compKey = "";
+      let level = 1;
+      
+      for (const comp of diplomaData.competencies) {
+        const foundAc = comp.acs.find(ac => ac.id === acId);
+        if (foundAc) {
+          compKey = comp.key;
+          level = foundAc.level;
+          break;
+        }
+      }
+      
+      if (level < 3) {
+        return "major";
+      }
+      
+      if (!compKey) return "minor";
+      
+      if (!track || !TRACKS_L3_MAPPING[track]) {
+        track = diplomaData.tracks[0]?.id || "dev";
+      }
+      
+      const mapping = TRACKS_L3_MAPPING[track];
+      if (mapping && mapping.major.includes(compKey)) return "major";
+      return "minor";
+    }
+
+    // STATE MANAGEMENT
+    // -------------------------------------------------------------
+    let userEvaluations = {}; 
+    let studentProfile = {
+      firstname: "Étudiant",
+      lastname: "MMI",
+      email: "",
+      year: "1",
+      track: "dev"
+    };
+    let selectedAcId = null;
+    let isMultiSelectMode = false;
+    let selectedAcIdsGroup = new Set();
+    let activeInputIndex = null; // Track which link box is currently in input mode (0, 1, or 2)
+
+    // -------------------------------------------------------------
+    // DOM ELEMENTS
+    // -------------------------------------------------------------
+    const gridContainer = document.getElementById("pillars-container-grid");
+    const panelPlaceholder = document.getElementById("right-panel-placeholder");
+    const panelEditor = document.getElementById("right-panel-editor");
+    const btnMultiselectToggle = document.getElementById("btn-multiselect-toggle");
+    const rightPanelMultiselect = document.getElementById("right-panel-multiselect");
+    const multiselectCountBadge = document.getElementById("multiselect-count-badge");
+    const multiselectList = document.getElementById("multiselect-list");
+    const btnMultiselectClear = document.getElementById("btn-multiselect-clear");
+    
+    // Panel Editor Elements
+    const editorAcId = document.getElementById("editor-ac-id");
+    const editorAcLevel = document.getElementById("editor-ac-level-badge");
+    const editorAcImportance = document.getElementById("editor-ac-importance-badge");
+    const editorAcDesc = document.getElementById("editor-ac-desc");
+    const sidebarAcProofs = document.getElementById("sidebar-ac-proofs");
+    const proofLinksGrid = document.getElementById("proof-links-grid");
+
+    const savingIndicator = document.getElementById("saving-indicator-v3");
+
+    // Header & Config Drawer Elements
+    const btnConfigToggle = document.getElementById("btn-config-toggle");
+    const configDrawer = document.getElementById("config-drawer");
+    const configCog = document.getElementById("config-cog");
+    
+    // Profile Fields (Drawer Inputs)
+    const inputStudentFirstname = document.getElementById("student-firstname");
+    const inputStudentLastname = document.getElementById("student-lastname");
+    const inputStudentEmail = document.getElementById("student-email");
+    const selectStudentYear = document.getElementById("student-year");
+    
+    // Profile Badge Elements (Header)
+    const badgeName = document.getElementById("badge-name");
+    const badgeYear = document.getElementById("badge-year");
+    const badgeTrack = document.getElementById("badge-track");
+
+
+
+    // Toolbar Actions
+    const btnThemeToggle = document.getElementById("btn-theme-toggle");
+    const btnExport = document.getElementById("btn-export");
+    const btnImport = document.getElementById("btn-import");
+    const fileImportInput = document.getElementById("file-import-input");
+    const btnPrint = document.getElementById("btn-print");
+    const btnReset = document.getElementById("btn-reset");
+    
+    // Reset Modal
+    const confirmModal = document.getElementById("confirm-modal");
+    const btnModalCancel = document.getElementById("btn-modal-cancel");
+    const btnModalConfirm = document.getElementById("btn-modal-confirm");
+
+    // Floating Tooltip
+    const tooltip = document.getElementById("ac-tooltip");
+
+    // -------------------------------------------------------------
+    // PARCOURS METRICS & VISIBILITY
+    // -------------------------------------------------------------
+
+    function isAcActiveForTrack(acId, track) {
+      return true; // All ACs are visible and clickable in v5
+    }
+
+    // -------------------------------------------------------------
+    // INITIALIZATION & EVENT LISTENERS
+    // -------------------------------------------------------------
+    document.addEventListener("DOMContentLoaded", () => {
+      const selectEl = document.getElementById("select-diploma-source");
+      if (selectEl) {
+        selectEl.innerHTML = "";
+        window.DIPLOMAS_REGISTRY.forEach(item => {
+          const opt = document.createElement("option");
+          opt.value = item.id;
+          opt.innerText = item.title;
+          selectEl.appendChild(opt);
+        });
+        const customOpt = document.createElement("option");
+        customOpt.value = "custom";
+        customOpt.innerText = "Charger un autre diplôme (.json)...";
+        selectEl.appendChild(customOpt);
+      }
+      
+      initializeDiploma(diplomaData);
+      loadState();
+      
+      if (selectEl) {
+        selectEl.value = (diplomaData && diplomaData.id) ? diplomaData.id : "but_mmi";
+      }
+      
+      initTheme();
+      renderPillars();
+      updateGlobalMetrics();
+      updateProfileBadges();
+      setupEventListeners();
+    });
+
+    function setupEventListeners() {
+      // Check for associated folder handle in IndexedDB
+      getDirectoryHandle().then(handle => {
+        const statusEl = document.getElementById("folder-status-text");
+        if (handle && statusEl) {
+          statusEl.innerHTML = `<span style="color: var(--color-success, #10b981); font-weight: 600;">Associé ✔</span>`;
+        }
+      });
+
+      const btnAssociateFolder = document.getElementById("btn-associate-folder");
+      if (btnAssociateFolder) {
+        btnAssociateFolder.addEventListener("click", async () => {
+          if (!('showDirectoryPicker' in window)) {
+            alert("Votre navigateur ne supporte pas l'API File System Access. Veuillez utiliser un navigateur moderne comme Google Chrome ou Microsoft Edge.");
+            return;
+          }
+          try {
+            const handle = await window.showDirectoryPicker();
+            // Verify that the user chose data or __pilier
+            if (handle.name !== "data" && handle.name !== "__pilier") {
+              const confirmChoice = confirm(`Vous avez sélectionné le dossier "${handle.name}". Nous recommandons d'associer le dossier nommé "__pilier" ou "data". Voulez-vous continuer avec "${handle.name}" ?`);
+              if (!confirmChoice) return;
+            }
+            await saveDirectoryHandle(handle);
+            const statusEl = document.getElementById("folder-status-text");
+            if (statusEl) {
+              statusEl.innerHTML = `<span style="color: var(--color-success, #10b981); font-weight: 600;">Associé ✔</span>`;
+            }
+            alert(`Dossier "${handle.name}" associé avec succès ! Vos futures sauvegardes seront écrites directement dans ce dossier.`);
+          } catch (err) {
+            if (err.name === 'AbortError') return;
+            console.error("Directory picker failed:", err);
+            alert("Erreur lors de l'association du dossier : " + err.message);
+          }
+        });
+      }
+
+      // Toggle Config Drawer Open/Close
+      btnConfigToggle.addEventListener("click", () => {
+        configDrawer.classList.toggle("open");
+        if (configDrawer.classList.contains("open")) {
+          configCog.style.transform = "rotate(180deg)";
+        } else {
+          configCog.style.transform = "rotate(0deg)";
+        }
+      });
+
+      // Profile Identity Input Changes
+      inputStudentFirstname.addEventListener("input", (e) => {
+        studentProfile.firstname = e.target.value.trim() || "Étudiant";
+        updateProfileBadges();
+        saveState();
+      });
+
+      inputStudentLastname.addEventListener("input", (e) => {
+        studentProfile.lastname = e.target.value.trim() || "MMI";
+        updateProfileBadges();
+        saveState();
+      });
+
+      inputStudentEmail.addEventListener("input", (e) => {
+        studentProfile.email = e.target.value.trim();
+        saveState();
+      });
+
+      // Profile Year Selection Change
+      selectStudentYear.addEventListener("change", (e) => {
+        studentProfile.year = e.target.value;
+        updateProfileBadges();
+        saveState();
+      });
+
+      // Profile Track (Parcours) Selection Change (inside drawer)
+      const trackRadios = document.querySelectorAll('input[name="mmi-track"]');
+      trackRadios.forEach(radio => {
+        radio.addEventListener("change", (e) => {
+          studentProfile.track = e.target.value;
+          updateProfileBadges();
+          saveState();
+          
+          // Reset editor view when track resets active bricks
+          panelEditor.style.display = "none";
+          panelPlaceholder.style.display = "flex";
+          selectedAcId = null;
+          toggleMultiSelectMode(false);
+          
+          // Hide floating feu tricolore if visible
+          const feu = document.getElementById("floating-feu-tricolore");
+          if (feu) feu.style.display = "none";
+          
+          renderPillars(); 
+          updateGlobalMetrics();
+        });
+      });
+
+      // Evaluation Status Change (Right stacked panel)
+      const sidebarEvalButtons = document.querySelectorAll(".eval-btn-horizontal");
+      sidebarEvalButtons.forEach(btn => {
+        btn.addEventListener("click", () => {
+          const val = btn.getAttribute("data-val");
+          if (isMultiSelectMode) {
+            if (selectedAcIdsGroup.size === 0) return;
+            // Update all selected group elements
+            selectedAcIdsGroup.forEach(acId => {
+              updateAcStatus(acId, val);
+            });
+            // Update horizontal button visual active state
+            sidebarEvalButtons.forEach(b => {
+              if (b.getAttribute("data-val") === val) {
+                b.classList.add("active");
+              } else {
+                b.classList.remove("active");
+              }
+            });
+            // Re-render UI
+            updateMultiSelectUI();
+          } else {
+            if (!selectedAcId) return;
+            updateAcStatus(selectedAcId, val);
+          }
+        });
+      });
+
+      // Sidebar Proofs Textarea Change
+      let sidebarDebounceTimer;
+      sidebarAcProofs.addEventListener("input", (e) => {
+        if (!selectedAcId) return;
+        
+        clearTimeout(sidebarDebounceTimer);
+        sidebarDebounceTimer = setTimeout(() => {
+          if (!userEvaluations[selectedAcId]) {
+            userEvaluations[selectedAcId] = { status: "non-acquis", proofs: "", links: [] };
+          }
+          userEvaluations[selectedAcId].proofs = e.target.value;
+          triggerSaveAnimation();
+          saveState();
+        }, 400);
+      });
+
+      // Floating Feu Tricolore button clicks
+      const feuButtons = document.querySelectorAll("#floating-feu-tricolore .feu-btn");
+      feuButtons.forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const feu = document.getElementById("floating-feu-tricolore");
+          const acId = feu.getAttribute("data-ac-id");
+          const val = btn.getAttribute("data-val");
+          
+          updateAcStatus(acId, val);
+          
+          // Hide the feu tricolore
+          feu.style.display = "none";
+        });
+      });
+
+      // Hide floating feu tricolore when clicking outside
+      document.addEventListener("click", (e) => {
+        const feu = document.getElementById("floating-feu-tricolore");
+        if (feu && feu.style.display !== "none") {
+          if (!feu.contains(e.target) && !e.target.closest(".brick")) {
+            feu.style.display = "none";
+          }
+        }
+      });
+
+      // Hide floating feu tricolore on scroll
+      const pillarsContainer = document.querySelector(".pillars-container");
+      if (pillarsContainer) {
+        pillarsContainer.addEventListener("scroll", () => {
+          const feu = document.getElementById("floating-feu-tricolore");
+          if (feu) feu.style.display = "none";
+        });
+      }
+      window.addEventListener("scroll", () => {
+        const feu = document.getElementById("floating-feu-tricolore");
+        if (feu) feu.style.display = "none";
+      });
+
+
+
+      // Theme toggle
+      btnThemeToggle.addEventListener("click", toggleTheme);
+
+      btnExport.addEventListener("click", exportDataJSON);
+      btnImport.addEventListener("click", triggerFileImport);
+      fileImportInput.addEventListener("change", importDataJSON);
+
+      // Reset Actions
+      // Import Custom Diploma
+      const selectDiplomaSource = document.getElementById("select-diploma-source");
+      const fileImportDiploma = document.getElementById("file-import-diploma");
+      if (selectDiplomaSource && fileImportDiploma) {
+        selectDiplomaSource.addEventListener("change", (e) => {
+          const val = e.target.value;
+          if (val === "custom") {
+            fileImportDiploma.click();
+          } else if (val === "custom-loaded" && customLoadedDiplomaData) {
+            requestDiplomaChange(customLoadedDiplomaData, "custom-loaded");
+          } else {
+            if (window.DIPLOMAS_DATA && window.DIPLOMAS_DATA[val]) {
+              requestDiplomaChange(window.DIPLOMAS_DATA[val], val);
+            } else {
+              const ref = window.DIPLOMAS_REGISTRY.find(d => d.id === val);
+              if (ref) {
+                window.loadDiplomaScript(ref.file, () => {
+                  const data = window.DIPLOMAS_DATA[val];
+                  if (data) {
+                    requestDiplomaChange(data, val);
+                  } else {
+                    alert("Erreur : Impossible de charger les données du diplôme.");
+                    selectDiplomaSource.value = (diplomaData && diplomaData.id) ? (diplomaData.id === "but_mmi" ? "but_mmi" : (customLoadedDiplomaData && diplomaData.id === customLoadedDiplomaData.id ? "custom-loaded" : diplomaData.id)) : "but_mmi";
+                  }
+                });
+              }
+            }
+          }
+        });
+        
+        fileImportDiploma.addEventListener("change", (event) => {
+          const file = event.target.files[0];
+          if (!file) {
+            selectDiplomaSource.value = (diplomaData && diplomaData.id) ? (diplomaData.id === "but_mmi" ? "but_mmi" : (customLoadedDiplomaData && diplomaData.id === customLoadedDiplomaData.id ? "custom-loaded" : diplomaData.id)) : "but_mmi";
+            return;
+          }
+          const reader = new FileReader();
+          reader.onload = function(e) {
+            try {
+              const data = JSON.parse(e.target.result);
+              if (data.id && data.competencies && data.tracks) {
+                requestDiplomaChange(data, "custom-loaded");
+              } else {
+                alert("Format de fichier de diplôme invalide. Veuillez vérifier la structure JSON.");
+                selectDiplomaSource.value = (diplomaData && diplomaData.id) ? (diplomaData.id === "but_mmi" ? "but_mmi" : (customLoadedDiplomaData && diplomaData.id === customLoadedDiplomaData.id ? "custom-loaded" : diplomaData.id)) : "but_mmi";
+              }
+            } catch (err) {
+              alert("Erreur lors du décodage du fichier JSON.");
+              selectDiplomaSource.value = (diplomaData && diplomaData.id) ? (diplomaData.id === "but_mmi" ? "but_mmi" : (customLoadedDiplomaData && diplomaData.id === customLoadedDiplomaData.id ? "custom-loaded" : diplomaData.id)) : "but_mmi";
+            }
+          };
+          reader.readAsText(file);
+          fileImportDiploma.value = "";
+        });
+      }
+
+      // Diploma Change Modal Action Bindings
+      const btnDiplomaSave = document.getElementById("btn-diploma-save-change");
+      const btnDiplomaDiscard = document.getElementById("btn-diploma-discard-change");
+      const btnDiplomaCancelAction = document.getElementById("btn-diploma-cancel");
+      
+      if (btnDiplomaSave) {
+        btnDiplomaSave.addEventListener("click", () => {
+          if (pendingDiplomaData) {
+            applyDiplomaChange(pendingDiplomaData, pendingSelectValue, true);
+          }
+        });
+      }
+      if (btnDiplomaDiscard) {
+        btnDiplomaDiscard.addEventListener("click", () => {
+          if (pendingDiplomaData) {
+            applyDiplomaChange(pendingDiplomaData, pendingSelectValue, false);
+          }
+        });
+      }
+      if (btnDiplomaCancelAction) {
+        btnDiplomaCancelAction.addEventListener("click", () => {
+          cancelDiplomaChange();
+        });
+      }
+
+      btnReset.addEventListener("click", () => confirmModal.classList.add("active"));
+      btnModalCancel.addEventListener("click", () => confirmModal.classList.remove("active"));
+      btnModalConfirm.addEventListener("click", resetAllData);
+
+      // Print PDF
+      btnPrint.addEventListener("click", prepareAndPrint);
+
+      // Multi-select toggle
+      btnMultiselectToggle.addEventListener("click", () => {
+        toggleMultiSelectMode(!isMultiSelectMode);
+      });
+
+      // Multi-select clear
+      btnMultiselectClear.addEventListener("click", () => {
+        clearGroupSelection();
+      });
+
+      // Traces de réalisation additions
+      const btnShowAddTrace = document.getElementById("btn-show-add-trace");
+      const addTraceForm = document.getElementById("add-trace-form");
+      const btnCancelAddTrace = document.getElementById("btn-cancel-add-trace");
+      const btnConfirmAddTrace = document.getElementById("btn-confirm-add-trace");
+      const traceTitleInput = document.getElementById("trace-title-input");
+      const traceUrlInput = document.getElementById("trace-url-input");
+      
+      if (btnShowAddTrace && addTraceForm) {
+        btnShowAddTrace.addEventListener("click", () => {
+          btnShowAddTrace.style.display = "none";
+          addTraceForm.style.display = "flex";
+          traceTitleInput.value = "";
+          traceUrlInput.value = "";
+          traceTitleInput.focus();
+        });
+      }
+      
+      if (btnCancelAddTrace) {
+        btnCancelAddTrace.addEventListener("click", () => {
+          addTraceForm.style.display = "none";
+          btnShowAddTrace.style.display = "flex";
+        });
+      }
+      
+      if (btnConfirmAddTrace) {
+        btnConfirmAddTrace.addEventListener("click", () => {
+          const title = traceTitleInput.value.trim();
+          const url = traceUrlInput.value.trim();
+          if (!title) {
+            alert("Veuillez saisir un titre pour votre trace.");
+            return;
+          }
+          
+          if (!userEvaluations[selectedAcId]) {
+            userEvaluations[selectedAcId] = { status: "non-acquis", proofs: "", links: [] };
+          }
+          if (!userEvaluations[selectedAcId].links) {
+            userEvaluations[selectedAcId].links = [];
+          }
+          
+          const currentTraces = getAcTraces(selectedAcId);
+          currentTraces.push({ title: title, url: url });
+          userEvaluations[selectedAcId].links = currentTraces;
+          
+          triggerSaveAnimation();
+          saveState();
+          
+          addTraceForm.style.display = "none";
+          btnShowAddTrace.style.display = "flex";
+          renderTraces(selectedAcId);
+        });
+      }
+    }
+
+    // -------------------------------------------------------------
+    // VISUAL RENDERING LOGIC
+    // -------------------------------------------------------------
+    function renderPillars() {
+      gridContainer.innerHTML = "";
+      updateLevel3Descriptions();
+
+      Object.keys(MMI_DATA.competencies).forEach(key => {
+        const comp = MMI_DATA.competencies[key];
+        const pillarCol = document.createElement("div");
+        pillarCol.className = "pillar-column";
+        pillarCol.setAttribute("data-comp", key);
+        
+        // Header
+        const header = document.createElement("div");
+        header.className = "pillar-header";
+        
+        const iconWrapper = document.createElement("div");
+        iconWrapper.className = "pillar-icon-wrapper";
+        iconWrapper.style.color = comp.color;
+        iconWrapper.innerHTML = comp.icon;
+        
+        const title = document.createElement("div");
+        title.className = "pillar-title";
+        title.innerText = comp.title;
+        
+        const scoreText = document.createElement("div");
+        scoreText.className = "pillar-score-text";
+        scoreText.id = `score-${key}`;
+        scoreText.innerHTML = "<div>Majeur : 0.0 / 0</div><div class='pillar-score-minor' style='opacity: 0.5;'>(+0.0 compl.)</div>";
+        
+        const gaugeContainer = document.createElement("div");
+        gaugeContainer.className = "pillar-gauge-container";
+        
+        const gaugeFill = document.createElement("div");
+        gaugeFill.className = "pillar-gauge-fill";
+        gaugeFill.id = `gauge-${key}`;
+        gaugeFill.style.backgroundColor = comp.color;
+        
+        gaugeContainer.appendChild(gaugeFill);
+        header.appendChild(iconWrapper);
+        header.appendChild(title);
+        header.appendChild(scoreText);
+        header.appendChild(gaugeContainer);
+        
+        // Brick Stack
+        const stack = document.createElement("div");
+        stack.className = "brick-stack";
+        
+        comp.acs.forEach(ac => {
+          const brick = document.createElement("div");
+          const category = getAcCategory(ac.id, studentProfile.track);
+          const evalState = userEvaluations[ac.id]?.status || "non-acquis";
+          
+          brick.className = `brick level-${ac.level} state-${evalState} ${category === "minor" ? "minor" : ""}`;
+          brick.setAttribute("data-ac-id", ac.id);
+          
+          // No text or inside-brick HTML (clean colored block)
+          brick.innerHTML = "";
+            
+          brick.style.setProperty('--ac-color', `var(--color-level-${ac.level})`);
+          setBrickHeight(brick, evalState);
+          
+          // Clicks trigger Selection
+          brick.addEventListener("click", () => {
+            if (isMultiSelectMode) {
+              toggleBrickInGroup(ac.id);
+            } else {
+              selectBrick(ac.id);
+            }
+          });
+          
+          // Hovers trigger Right Panel inspect
+          setupHoverInspect(brick, ac);
+          
+          stack.appendChild(brick);
+        });
+        
+        pillarCol.appendChild(stack);
+        pillarCol.appendChild(header);
+        gridContainer.appendChild(pillarCol);
+        
+        updatePillarMetrics(key);
+      });
+    }
+
+    function updateLevel3Descriptions() {
+      const activeTrack = studentProfile.track;
+      if (!activeTrack || !TRACKS_AC3_DESCS[activeTrack]) return;
+      Object.keys(MMI_DATA.competencies).forEach(compKey => {
+        MMI_DATA.competencies[compKey].acs.forEach(ac => {
+          if (ac.level === 3) {
+            ac.desc = TRACKS_AC3_DESCS[activeTrack][ac.id] || "Apprentissage critique spécialisé de Niveau 3.";
+          }
+        });
+      });
+    }
+
+    // HOVER TOOLTIP LOGIC
+    function setupHoverInspect(brickElement, ac) {
+      brickElement.addEventListener("mouseenter", () => {
+        let compTitle = "";
+        Object.keys(MMI_DATA.competencies).forEach(key => {
+          if (MMI_DATA.competencies[key].acs.some(x => x.id === ac.id)) {
+            compTitle = MMI_DATA.competencies[key].title;
+          }
+        });
+        tooltip.innerHTML = `<div style="font-weight:700; font-family:var(--font-heading); margin-bottom:2px; color:var(--color-level-${ac.level});">${ac.id} - ${compTitle} (Niv. ${ac.level})</div><div>${ac.desc}</div>`;
+        tooltip.style.opacity = "1";
+      });
+
+      brickElement.addEventListener("mousemove", (e) => {
+        const offsetWidth = tooltip.offsetWidth;
+        const offsetHeight = tooltip.offsetHeight;
+        tooltip.style.left = `${e.pageX - (offsetWidth / 2)}px`;
+        tooltip.style.top = `${e.pageY - offsetHeight - 14}px`;
+      });
+
+      brickElement.addEventListener("mouseleave", () => {
+        tooltip.style.opacity = "0";
+      });
+    }
+
+    function toggleMultiSelectMode(active) {
+      isMultiSelectMode = active;
+      
+      // Toggle button visual state
+      if (active) {
+        btnMultiselectToggle.classList.add("active-multiselect");
+      } else {
+        btnMultiselectToggle.classList.remove("active-multiselect");
+      }
+      
+      // Hide floating feu tricolore if visible
+      const feu = document.getElementById("floating-feu-tricolore");
+      if (feu) feu.style.display = "none";
+      
+      // Reset single select
+      selectedAcId = null;
+      document.querySelectorAll(".brick").forEach(b => {
+        b.classList.remove("active");
+        b.classList.remove("selected-group");
+      });
+      selectedAcIdsGroup.clear();
+      
+      // Switch panels
+      if (active) {
+        panelPlaceholder.style.display = "none";
+        panelEditor.style.display = "none";
+        rightPanelMultiselect.style.display = "flex";
+        
+        // Enable evaluation card
+        const evalCard = document.getElementById("ac-eval-card");
+        if (evalCard) evalCard.classList.remove("disabled");
+        
+        // Update multiselect panel text
+        updateMultiSelectUI();
+      } else {
+        rightPanelMultiselect.style.display = "none";
+        panelEditor.style.display = "none";
+        panelPlaceholder.style.display = "flex";
+        
+        // Disable evaluation card
+        const evalCard = document.getElementById("ac-eval-card");
+        if (evalCard) evalCard.classList.add("disabled");
+      }
+    }
+
+    function toggleBrickInGroup(acId) {
+      const brick = document.querySelector(`.brick[data-ac-id="${acId}"]`);
+      if (!brick) return;
+      
+      if (selectedAcIdsGroup.has(acId)) {
+        selectedAcIdsGroup.delete(acId);
+        brick.classList.remove("selected-group");
+      } else {
+        selectedAcIdsGroup.add(acId);
+        brick.classList.add("selected-group");
+      }
+      
+      updateMultiSelectUI();
+    }
+
+    function clearGroupSelection() {
+      selectedAcIdsGroup.clear();
+      document.querySelectorAll(".brick").forEach(b => {
+        b.classList.remove("selected-group");
+      });
+      updateMultiSelectUI();
+    }
+
+    function updateMultiSelectUI() {
+      multiselectCountBadge.innerText = `${selectedAcIdsGroup.size} brique(s) sélectionnée(s)`;
+      
+      multiselectList.innerHTML = "";
+      selectedAcIdsGroup.forEach(acId => {
+        const badge = document.createElement("span");
+        badge.className = "badge";
+        badge.style.fontSize = "0.65rem";
+        badge.style.padding = "0.15rem 0.4rem";
+        badge.style.borderRadius = "4px";
+        badge.style.backgroundColor = "var(--bg-pill)";
+        badge.style.border = "1px solid var(--border-color)";
+        badge.style.margin = "2px";
+        badge.innerText = acId;
+        multiselectList.appendChild(badge);
+      });
+      
+      const evalCard = document.getElementById("ac-eval-card");
+      if (evalCard) {
+        if (selectedAcIdsGroup.size > 0) {
+          evalCard.classList.remove("disabled");
+          // Remove active class on sidebar evaluation buttons
+          document.querySelectorAll(".eval-btn-horizontal").forEach(b => b.classList.remove("active"));
+        } else {
+          evalCard.classList.add("disabled");
+        }
+      }
+    }
+
+    function selectBrick(acId) {
+      document.querySelectorAll(".brick").forEach(b => b.classList.remove("active"));
+      const selectedBrick = document.querySelector(`.brick[data-ac-id="${acId}"]`);
+      if (selectedBrick) {
+        selectedBrick.classList.add("active");
+        showFeuTricolore(selectedBrick, acId);
+      }
+      
+      selectedAcId = acId;
+      loadAcToEditor(acId);
+    }
+
+    function showFeuTricolore(brickElement, acId) {
+      const feu = document.getElementById("floating-feu-tricolore");
+      if (!feu) return;
+      
+      feu.style.display = "flex";
+      
+      const rect = brickElement.getBoundingClientRect();
+      const scrollLeft = window.pageXOffset || document.documentElement.scrollLeft;
+      const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+      
+      // Position to the right of the brick
+      const leftPos = rect.right + scrollLeft + 6;
+      const feuHeight = feu.offsetHeight || 74;
+      const topPos = rect.top + scrollTop + (rect.height - feuHeight) / 2;
+      
+      feu.style.left = `${leftPos}px`;
+      feu.style.top = `${topPos}px`;
+      
+      feu.setAttribute("data-ac-id", acId);
+      
+      // Highlight the button corresponding to current state
+      const currentEval = userEvaluations[acId]?.status || "non-acquis";
+      feu.querySelectorAll(".feu-btn").forEach(b => {
+        if (b.getAttribute("data-val") === currentEval) {
+          b.style.transform = "scale(1.25)";
+          b.style.borderColor = "white";
+          b.style.boxShadow = "0 0 8px currentColor";
+        } else {
+          b.style.transform = "scale(1)";
+          b.style.borderColor = "rgba(255, 255, 255, 0.6)";
+          b.style.boxShadow = "none";
+        }
+      });
+    }
+
+    function loadAcToEditor(acId) {
+      let acDetail = null;
+      let compTitle = "";
+      let compColor = "";
+      Object.keys(MMI_DATA.competencies).forEach(key => {
+        const found = MMI_DATA.competencies[key].acs.find(ac => ac.id === acId);
+        if (found) {
+          acDetail = found;
+          compTitle = MMI_DATA.competencies[key].title;
+          compColor = MMI_DATA.competencies[key].color;
+        }
+      });
+      if (!acDetail) return;
+
+      editorAcId.innerText = acDetail.id;
+      editorAcLevel.innerText = `Niv. ${acDetail.level} — ${compTitle}`;
+      editorAcLevel.className = `badge level-${acDetail.level}`;
+      
+      const acCategory = getAcCategory(acDetail.id, studentProfile.track);
+      if (acCategory === "major") {
+        editorAcImportance.innerText = "Majeur";
+        editorAcImportance.style.backgroundColor = "var(--color-primary)";
+        editorAcImportance.style.color = "white";
+        editorAcImportance.style.border = "none";
+      } else {
+        editorAcImportance.innerText = "Complémentaire";
+        editorAcImportance.style.backgroundColor = "transparent";
+        editorAcImportance.style.color = compColor;
+        editorAcImportance.style.border = `1px dashed ${compColor}`;
+      }
+      
+      editorAcDesc.innerText = acDetail.desc;
+      
+      const currentEval = userEvaluations[acId] || { status: "non-acquis", proofs: "" };
+      
+      // Highlight sidebar evaluation buttons
+      document.querySelectorAll(".eval-btn-horizontal").forEach(b => {
+        if (b.getAttribute("data-val") === currentEval.status) {
+          b.classList.add("active");
+        } else {
+          b.classList.remove("active");
+        }
+      });
+      
+      sidebarAcProofs.value = currentEval.proofs || "";
+      
+      // Reset and hide the add-trace form if open, and show the add button
+      const btnShowAddTrace = document.getElementById("btn-show-add-trace");
+      const addTraceForm = document.getElementById("add-trace-form");
+      if (addTraceForm) addTraceForm.style.display = "none";
+      if (btnShowAddTrace) btnShowAddTrace.style.display = "flex";
+      
+      // Load Traces
+      renderTraces(acId);
+      
+      panelPlaceholder.style.display = "none";
+      panelEditor.style.display = "flex";
+      
+      const evalCard = document.getElementById("ac-eval-card");
+      if (evalCard) evalCard.classList.remove("disabled");
+    }
+
+    function getAcTraces(acId) {
+      const evaluation = userEvaluations[acId];
+      if (!evaluation || !evaluation.links) return [];
+      return evaluation.links.map(link => {
+        if (typeof link === "string") {
+          let title = "Lien";
+          try {
+            if (link.startsWith("http")) {
+              title = new URL(link).hostname.replace("www.", "");
+            }
+          } catch(e) {}
+          return { title: title, url: link };
+        }
+        return link;
+      });
+    }
+
+    function renderTraces(acId) {
+      const grid = document.getElementById("proof-links-grid");
+      if (!grid) return;
+      grid.innerHTML = "";
+      
+      const traces = getAcTraces(acId);
+      
+      if (traces.length === 0) {
+        grid.innerHTML = `<div style="font-size: 0.7rem; color: var(--text-muted); font-style: italic; padding: 0.25rem 0;">Aucune trace de réalisation enregistrée.</div>`;
+        return;
+      }
+      
+      traces.forEach((trace, idx) => {
+        const item = document.createElement("div");
+        item.style.display = "flex";
+        item.style.alignItems = "center";
+        item.style.justifyContent = "space-between";
+        item.style.padding = "0.35rem 0.5rem";
+        item.style.backgroundColor = "var(--bg-card)";
+        item.style.border = "1px solid var(--border-color)";
+        item.style.borderRadius = "6px";
+        item.style.gap = "0.35rem";
+        
+        const left = document.createElement("div");
+        left.style.display = "flex";
+        left.style.flexDirection = "column";
+        left.style.overflow = "hidden";
+        left.style.flexGrow = "1";
+        
+        let linkHtml = "";
+        const cleanUrl = trace.url ? trace.url.trim() : "";
+        if (cleanUrl && (cleanUrl.startsWith("http://") || cleanUrl.startsWith("https://"))) {
+          linkHtml = `<a href="${cleanUrl}" target="_blank" style="font-size: 0.72rem; font-weight: 600; color: var(--color-primary); text-decoration: none; display: inline-flex; align-items: center; gap: 0.2rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+            🔗 ${trace.title}
+          </a>`;
+        } else {
+          linkHtml = `<span style="font-size: 0.72rem; font-weight: 600; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+            📁 ${trace.title}
+          </span>`;
+        }
+        
+        const urlDisplay = cleanUrl ? `<span style="font-size: 0.6rem; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 1px;">${cleanUrl}</span>` : "";
+        
+        left.innerHTML = `
+          ${linkHtml}
+          ${urlDisplay}
+        `;
+        
+        const btnDelete = document.createElement("button");
+        btnDelete.innerHTML = `
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width: 13px; height: 13px;">
+            <path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-1.8m-6 0v-1.8m6 0H9" />
+          </svg>
+        `;
+        btnDelete.style.background = "none";
+        btnDelete.style.border = "none";
+        btnDelete.style.padding = "2px";
+        btnDelete.style.color = "var(--text-muted)";
+        btnDelete.style.cursor = "pointer";
+        btnDelete.style.display = "flex";
+        btnDelete.style.alignItems = "center";
+        btnDelete.style.transition = "color var(--transition-fast)";
+        
+        btnDelete.addEventListener("mouseenter", () => btnDelete.style.color = "var(--color-danger)");
+        btnDelete.addEventListener("mouseleave", () => btnDelete.style.color = "var(--text-muted)");
+        
+        btnDelete.addEventListener("click", () => {
+          if (!userEvaluations[acId]) return;
+          userEvaluations[acId].links = getAcTraces(acId).filter((_, i) => i !== idx);
+          triggerSaveAnimation();
+          saveState();
+          renderTraces(acId);
+        });
+        
+        item.appendChild(left);
+        item.appendChild(btnDelete);
+        grid.appendChild(item);
+      });
+    }
+
+
+
+    // -------------------------------------------------------------
+    // PROFILE CONTROL SYNC
+    // -------------------------------------------------------------
+    function updateProfileBadges() {
+      const fullname = `${studentProfile.firstname || ""} ${studentProfile.lastname || ""}`.trim();
+      badgeName.innerText = fullname || "Étudiant MMI";
+      badgeYear.innerText = YEARS_LABEL_FR[studentProfile.year] || "1ère Année";
+      badgeTrack.innerText = TRACKS_LABEL_FR[studentProfile.track] || "Développement Web";
+
+      inputStudentFirstname.value = studentProfile.firstname || "";
+      inputStudentLastname.value = studentProfile.lastname || "";
+      inputStudentEmail.value = studentProfile.email || "";
+      selectStudentYear.value = studentProfile.year || "1";
+      
+      const targetRadio = document.querySelector(`input[name="mmi-track"][value="${studentProfile.track}"]`);
+      if (targetRadio) targetRadio.checked = true;
+    }
+
+    // -------------------------------------------------------------
+    // VISUAL HEIGHTS & SCORING
+    // -------------------------------------------------------------
+    function setBrickHeight(brickElement, state) {
+      if (state === "acquis") {
+        brickElement.style.height = "var(--brick-height-full)";
+      } else if (state === "en-cours") {
+        brickElement.style.height = "var(--brick-height-half)";
+      } else {
+        brickElement.style.height = "var(--brick-height-empty)";
+      }
+    }
+
+    function updateBrickVisualState(acId, state) {
+      const brick = document.querySelector(`.brick[data-ac-id="${acId}"]`);
+      if (!brick) return;
+      
+      brick.classList.remove("state-acquis", "state-en-cours", "state-non-acquis");
+      brick.classList.add(`state-${state}`);
+      setBrickHeight(brick, state);
+    }
+
+    function updateAcStatus(acId, val) {
+      if (!acId) return;
+      
+      if (!userEvaluations[acId]) {
+        userEvaluations[acId] = { status: "", proofs: "" };
+      }
+      
+      const prevStatus = userEvaluations[acId].status;
+      userEvaluations[acId].status = val;
+      
+      updateBrickVisualState(acId, val);
+      updatePillarMetricsForAc(acId);
+      updateGlobalMetrics();
+      saveState();
+      
+      if (selectedAcId === acId) {
+        document.querySelectorAll(".eval-btn-horizontal").forEach(b => {
+          if (b.getAttribute("data-val") === val) {
+            b.classList.add("active");
+          } else {
+            b.classList.remove("active");
+          }
+        });
+        
+
+      }
+    }
+
+    // -------------------------------------------------------------
+    // PILIERS SCORING CALCULATIONS
+    // -------------------------------------------------------------
+    function updatePillarMetricsForAc(acId) {
+      Object.keys(MMI_DATA.competencies).forEach(key => {
+        const found = MMI_DATA.competencies[key].acs.some(ac => ac.id === acId);
+        if (found) {
+          updatePillarMetrics(key);
+        }
+      });
+    }
+
+    function updatePillarMetrics(compKey) {
+      const comp = MMI_DATA.competencies[compKey];
+      const acs = comp.acs;
+      
+      let sumOfMajorHeights = 0;
+      let majorACsCount = 0;
+      let sumOfMinorHeights = 0;
+      
+      acs.forEach(ac => {
+        const category = getAcCategory(ac.id, studentProfile.track);
+        const state = userEvaluations[ac.id]?.status || "non-acquis";
+        let weight = 0;
+        if (state === "acquis") weight = 1.0;
+        else if (state === "en-cours") weight = 0.5;
+        
+        if (category === "major") {
+          majorACsCount++;
+          sumOfMajorHeights += weight;
+        } else {
+          sumOfMinorHeights += weight;
+        }
+      });
+      
+      const maxPossibleHeight = majorACsCount * 1.0;
+      const percentage = maxPossibleHeight > 0 ? (sumOfMajorHeights / maxPossibleHeight) * 100 : 0;
+      
+      const scoreElement = document.getElementById(`score-${compKey}`);
+      if (scoreElement) {
+        let scoreHtml = `<div>Majeur : ${sumOfMajorHeights.toFixed(1)} / ${majorACsCount}</div>`;
+        if (sumOfMinorHeights > 0) {
+          scoreHtml += `<div class="pillar-score-minor">(+${sumOfMinorHeights.toFixed(1)} compl.)</div>`;
+        } else {
+          scoreHtml += `<div class="pillar-score-minor" style="opacity: 0.5;">(+0.0 compl.)</div>`;
+        }
+        scoreElement.innerHTML = scoreHtml;
+      }
+      
+      const gaugeFill = document.getElementById(`gauge-${compKey}`);
+      if (gaugeFill) {
+        gaugeFill.style.width = `${percentage}%`;
+      }
+    }
+
+    function updateGlobalMetrics() {
+      let totalMajorACs = 0;
+      let acquiredMajorWeight = 0;
+      
+      Object.keys(MMI_DATA.competencies).forEach(key => {
+        const comp = MMI_DATA.competencies[key];
+        comp.acs.forEach(ac => {
+          const category = getAcCategory(ac.id, studentProfile.track);
+          const state = userEvaluations[ac.id]?.status || "non-acquis";
+          let weight = 0;
+          if (state === "acquis") weight = 1.0;
+          else if (state === "en-cours") weight = 0.5;
+          
+          if (category === "major") {
+            totalMajorACs++;
+            acquiredMajorWeight += weight;
+          }
+        });
+      });
+      
+      const globalPercentage = totalMajorACs > 0 ? Math.round((acquiredMajorWeight / totalMajorACs) * 100) : 0;
+      
+      const percentEl = document.getElementById("global-progress-percent");
+      const fillEl = document.getElementById("global-progress-fill");
+      
+      if (percentEl) percentEl.innerText = `${globalPercentage}%`;
+      if (fillEl) fillEl.style.width = `${globalPercentage}%`;
+      
+      // Polyvalence segment calculations
+      const getL3Weight = (compKey) => {
+        let weightSum = 0;
+        const comp = MMI_DATA.competencies[compKey];
+        if (comp && comp.acs) {
+          comp.acs.forEach(ac => {
+            if (ac.level === 3) {
+              const state = userEvaluations[ac.id]?.status || "non-acquis";
+              if (state === "acquis") weightSum += 1.0;
+              else if (state === "en-cours") weightSum += 0.5;
+            }
+          });
+        }
+        return weightSum;
+      };
+      
+      const track = studentProfile.track || "dev";
+      const mapping = TRACKS_L3_MAPPING[track] || TRACKS_L3_MAPPING["dev"];
+      
+      let totalPolyAcquired = 0;
+      let totalPolyMax = 0;
+      const formatScore = (val) => Number.isInteger(val) ? val.toString() : val.toFixed(1);
+      
+      // Calculate overall totals first to prevent running total division bug
+      if (mapping) {
+        diplomaData.competencies.forEach(comp => {
+          if (mapping.minor.includes(comp.key)) {
+            const l3Weight = getL3Weight(comp.key);
+            const l3Count = comp.acs.filter(ac => ac.level === 3).length;
+            totalPolyAcquired += l3Weight;
+            totalPolyMax += l3Count;
+          }
+        });
+      }
+      
+      if (mapping) {
+        diplomaData.competencies.forEach(comp => {
+          const l3Weight = getL3Weight(comp.key);
+          const l3Count = comp.acs.filter(ac => ac.level === 3).length;
+          
+          const valEl = document.getElementById(`poly-val-${comp.key}`);
+          const legendItem = document.getElementById(`poly-legend-item-${comp.key}`);
+          
+          if (mapping.minor.includes(comp.key)) {
+            if (valEl) {
+              valEl.innerText = `${formatScore(l3Weight)} / ${l3Count}`;
+            }
+            if (legendItem) {
+              legendItem.style.display = "inline-flex";
+            }
+          } else {
+            if (legendItem) {
+              legendItem.style.display = "none";
+            }
+          }
+        });
+      }
+      
+      const polyvalencePercentage = totalPolyMax > 0 ? Math.round((totalPolyAcquired / totalPolyMax) * 100) : 0;
+      const polyvalencePercentEl = document.getElementById("polyvalence-progress-percent");
+      if (polyvalencePercentEl) polyvalencePercentEl.innerText = `${polyvalencePercentage}%`;
+      
+      const polyFillEl = document.getElementById("polyvalence-progress-fill");
+      if (polyFillEl) polyFillEl.style.width = `${polyvalencePercentage}%`;
+    }
+
+    function triggerSaveAnimation() {
+      savingIndicator.classList.add("visible");
+      setTimeout(() => {
+        savingIndicator.classList.remove("visible");
+      }, 1200);
+    }
+
+    // -------------------------------------------------------------
+    // DATA PERSISTENCE
+    // -------------------------------------------------------------
+    function saveState() {
+      const stateObj = {
+        evaluations: userEvaluations,
+        profile: studentProfile
+      };
+      localStorage.setItem("mmi_portfolio_eval_v5", JSON.stringify(stateObj));
+    }
+
+    function ensureValidProfile() {
+      if (!studentProfile || typeof studentProfile !== "object") {
+        const defaultTrack = diplomaData.tracks[0]?.id || "dev";
+        const defaultYear = diplomaData.years[0]?.id || "1";
+        studentProfile = { firstname: "Étudiant", lastname: "MMI", email: "", year: defaultYear, track: defaultTrack };
+      }
+      
+      // Auto-migrate from older version full-name (name) property
+      if (studentProfile.name && (!studentProfile.firstname || studentProfile.firstname === "Étudiant")) {
+        const parts = studentProfile.name.split(" ");
+        studentProfile.firstname = parts[0] || "Étudiant";
+        studentProfile.lastname = parts.slice(1).join(" ") || "MMI";
+        delete studentProfile.name;
+      }
+      
+      if (!studentProfile.firstname) studentProfile.firstname = "Étudiant";
+      if (!studentProfile.lastname) studentProfile.lastname = "MMI";
+      if (studentProfile.email === undefined) studentProfile.email = "";
+      if (!studentProfile.year) studentProfile.year = diplomaData.years[0]?.id || "1";
+      
+      if (!studentProfile.track || !TRACKS_L3_MAPPING[studentProfile.track]) {
+        if (studentProfile.track === "theme-1" || studentProfile.track === "1") studentProfile.track = "dev";
+        else if (studentProfile.track === "theme-2" || studentProfile.track === "2") studentProfile.track = "crea";
+        else if (studentProfile.track === "theme-3" || studentProfile.track === "3") studentProfile.track = "strat";
+        else studentProfile.track = diplomaData.tracks[0]?.id || "dev";
+      }
+      if (!userEvaluations || typeof userEvaluations !== "object") {
+        userEvaluations = {};
+      }
+    }
+
+    function loadState() {
+      let stored = localStorage.getItem("mmi_portfolio_eval_v5");
+      if (!stored) {
+        // Seamless migration from older versions
+        stored = localStorage.getItem("mmi_portfolio_eval_v4") 
+              || localStorage.getItem("mmi_portfolio_eval_v3") 
+              || localStorage.getItem("mmi_portfolio_eval_v2") 
+              || localStorage.getItem("mmi_portfolio_eval");
+      }
+      if (stored) {
+        try {
+          const parsed = JSON.parse(stored);
+          if (parsed && typeof parsed === "object") {
+            userEvaluations = parsed.evaluations || {};
+            studentProfile = parsed.profile || {};
+            if (!studentProfile.track && parsed.track) {
+              studentProfile.track = parsed.track;
+            }
+          }
+        } catch (e) {
+          console.error("Error reading saved evaluations:", e);
+        }
+      }
+      ensureValidProfile();
+    }
+
+    function resetAllData() {
+      localStorage.removeItem("mmi_portfolio_eval_v5");
+      localStorage.removeItem("mmi_portfolio_eval_v4");
+      localStorage.removeItem("mmi_portfolio_eval_v3");
+      localStorage.removeItem("mmi_portfolio_eval_v2");
+      localStorage.removeItem("mmi_portfolio_eval");
+      userEvaluations = {};
+      const defaultTrack = diplomaData.tracks[0]?.id || "dev";
+      const defaultYear = diplomaData.years[0]?.id || "1";
+      studentProfile = { firstname: "Étudiant", lastname: "MMI", email: "", year: defaultYear, track: defaultTrack };
+      selectedAcId = null;
+      toggleMultiSelectMode(false);
+      
+      panelEditor.style.display = "none";
+      panelPlaceholder.style.display = "flex";
+      confirmModal.classList.remove("active");
+      configDrawer.classList.remove("open");
+      configCog.style.transform = "rotate(0deg)";
+      updateProfileBadges();
+      renderPillars();
+      updateGlobalMetrics();
+    }
+
+    async function exportDataJSON() {
+      const jsonContent = JSON.stringify({
+        version: "5.0",
+        date: new Date().toISOString(),
+        profile: studentProfile,
+        evaluations: userEvaluations,
+        diploma: {
+          id: diplomaData.id,
+          title: diplomaData.title
+        }
+      }, null, 2);
+      
+      const diplomaId = (diplomaData.id || "diplome").toUpperCase();
+      const firstname = (studentProfile.firstname || "Etudiant").replace(/[^a-zA-Z0-9]/g, "_");
+      const lastname = (studentProfile.lastname || "MMI").replace(/[^a-zA-Z0-9]/g, "_");
+      const dateStr = new Date().toISOString().slice(0, 10);
+      const fileName = `${diplomaId}_AutoEvaluation_${firstname}_${lastname}_${dateStr}.json`;
+      
+      let dirHandle = await getDirectoryHandle();
+      
+      // Try direct saving inside the associated directory if available
+      if (dirHandle) {
+        try {
+          const hasPermission = await verifyPermission(dirHandle, true);
+          if (hasPermission) {
+            const fileHandle = await dirHandle.getFileHandle(fileName, { create: true });
+            const writable = await fileHandle.createWritable();
+            await writable.write(jsonContent);
+            await writable.close();
+            alert(`Sauvegarde directe réussie !\nFichier : ${fileName}\nEmplacement : dossier associé (${dirHandle.name})`);
+            return;
+          }
+        } catch (dirWriteErr) {
+          console.warn("Direct folder save failed, falling back to save picker:", dirWriteErr);
+        }
+      }
+      
+      // Try modern File System Access API Save Picker
+      if ('showSaveFilePicker' in window) {
+        try {
+          const options = {
+            suggestedName: fileName,
+            types: [{
+              description: 'Fichier de sauvegarde PILIER (JSON)',
+              accept: {
+                'application/json': ['.json'],
+                'text/json': ['.json'],
+                'text/plain': ['.json']
+              },
+            }],
+          };
+          if (dirHandle) {
+            options.startIn = dirHandle;
+          }
+          const handle = await window.showSaveFilePicker(options);
+          const writable = await handle.createWritable();
+          await writable.write(jsonContent);
+          await writable.close();
+          alert("Sauvegarde réussie !");
+          return;
+        } catch (err) {
+          if (err.name === 'AbortError') {
+            return; // User cancelled, do not fallback
+          }
+          console.warn("File System Access API failed, falling back to download:", err);
+        }
+      }
+      
+      // Classic fallback download
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(jsonContent);
+      const downloadAnchor = document.createElement('a');
+      downloadAnchor.setAttribute("href", dataStr);
+      downloadAnchor.setAttribute("download", fileName);
+      document.body.appendChild(downloadAnchor);
+      downloadAnchor.click();
+      downloadAnchor.remove();
+    }
+
+    function applyImportedData(data) {
+      if (data.evaluations) {
+        userEvaluations = data.evaluations;
+        if (data.profile) {
+          studentProfile = data.profile;
+        } else if (data.track) {
+          // Backward compatibility for v3 JSON exports
+          studentProfile = {
+            firstname: "Étudiant",
+            lastname: "MMI",
+            year: "1",
+            track: data.track
+          };
+        }
+        ensureValidProfile();
+        saveState();
+        updateProfileBadges();
+        renderPillars();
+        updateGlobalMetrics();
+        
+        panelEditor.style.display = "none";
+        panelPlaceholder.style.display = "flex";
+        selectedAcId = null;
+        toggleMultiSelectMode(false);
+        
+        alert("Données importées avec succès !");
+      } else {
+        alert("Fichier non reconnu.");
+      }
+    }
+
+    function importDataJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const data = JSON.parse(e.target.result);
+          applyImportedData(data);
+        } catch (err) {
+          alert("Erreur lors de la lecture : " + err.message);
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = "";
+    }
+
+    async function triggerFileImport() {
+      let dirHandle = await getDirectoryHandle();
+      
+      // Try modern File System Access API Open Picker
+      if ('showOpenFilePicker' in window) {
+        try {
+          const options = {};
+          if (dirHandle) {
+            options.startIn = dirHandle;
+          }
+          const [fileHandle] = await window.showOpenFilePicker(options);
+          const file = await fileHandle.getFile();
+          const fileText = await file.text();
+          const data = JSON.parse(fileText);
+          applyImportedData(data);
+          return;
+        } catch (err) {
+          if (err.name === 'AbortError') {
+            return; // User cancelled
+          }
+          console.warn("File System Access API open failed, falling back to input:", err);
+        }
+      }
+      
+      // Fallback
+      const fileImportInput = document.getElementById("file-import-input");
+      if (fileImportInput) {
+        fileImportInput.click();
+      }
+    }
+
+    // -------------------------------------------------------------
+    // THEME HANDLING
+    // -------------------------------------------------------------
+    function initTheme() {
+      const savedTheme = localStorage.getItem("theme") || "dark";
+      document.documentElement.setAttribute("data-theme", savedTheme);
+      updateThemeTogglerIcon(savedTheme);
+    }
+
+    function toggleTheme() {
+      const currentTheme = document.documentElement.getAttribute("data-theme");
+      const nextTheme = currentTheme === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", nextTheme);
+      localStorage.setItem("theme", nextTheme);
+      updateThemeTogglerIcon(nextTheme);
+    }
+
+    function updateThemeTogglerIcon(theme) {
+      const darkIcon = document.getElementById("theme-icon-dark");
+      const lightIcon = document.getElementById("theme-icon-light");
+      if (!darkIcon || !lightIcon) return; // Guard against null element errors
+      
+      if (theme === "dark") {
+        darkIcon.style.display = "block";
+        lightIcon.style.display = "none";
+      } else {
+        darkIcon.style.display = "none";
+        lightIcon.style.display = "block";
+      }
+    }
+
+    // -------------------------------------------------------------
+    // PRINT PDF
+    // -------------------------------------------------------------
+    function prepareAndPrint() {
+      // Inject Student Info for print report
+      const fullname = `${studentProfile.firstname || ""} ${studentProfile.lastname || ""}`.trim() || "Non renseigné";
+      const printName = document.getElementById("print-student-name");
+      const printEmail = document.getElementById("print-student-email");
+      const printYear = document.getElementById("print-student-year");
+      const printTrack = document.getElementById("print-student-track");
+      
+      if (printName) printName.innerText = fullname;
+      if (printEmail) printEmail.innerText = studentProfile.email || "Non renseignée";
+      if (printYear) printYear.innerText = YEARS_LABEL_FR[studentProfile.year] || "1ère Année";
+      if (printTrack) printTrack.innerText = TRACKS_LABEL_FR[studentProfile.track] || "Développement Web";
+
+      const tableBody = document.getElementById("print-table-body");
+      tableBody.innerHTML = "";
+      
+      updateLevel3Descriptions();
+
+      Object.keys(MMI_DATA.competencies).forEach(compKey => {
+        const comp = MMI_DATA.competencies[compKey];
+        const activeAcs = comp.acs.filter(ac => isAcActiveForTrack(ac.id, studentProfile.track));
+        
+        activeAcs.forEach((ac, idx) => {
+          const tr = document.createElement("tr");
+          
+          if (idx === 0) {
+            const tdComp = document.createElement("td");
+            tdComp.setAttribute("rowspan", activeAcs.length);
+            tdComp.style.fontWeight = "bold";
+            tdComp.innerText = comp.title;
+            tr.appendChild(tdComp);
+          }
+          
+          const tdAc = document.createElement("td");
+          tdAc.innerHTML = `<strong>${ac.id}</strong><br><small style="color:#666;">Niv. ${ac.level}</small>`;
+          tr.appendChild(tdAc);
+          
+          const evaluation = userEvaluations[ac.id] || { status: "non-acquis", proofs: "" };
+          let statusText = "Non acquis";
+          let statusColor = "#ef4444";
+          
+          if (evaluation.status === "acquis") {
+            statusText = "Totalement acquis";
+            statusColor = "#10b981";
+          } else if (evaluation.status === "en-cours") {
+            statusText = "En cours d'acquisition";
+            statusColor = "#f59e0b";
+          }
+          
+          const category = getAcCategory(ac.id, studentProfile.track);
+          const catLabel = category === "major" ? "Majeur" : "Complémentaire";
+          const catColor = category === "major" ? "#2563eb" : comp.color;
+          
+          const tdStatus = document.createElement("td");
+          tdStatus.innerHTML = `<span style="color:${statusColor}; font-weight:bold;">${statusText}</span> <span style="background:${catColor}; color:white; font-size:0.65rem; padding:1px 4px; border-radius:3px; font-weight:bold; margin-left:4px;">${catLabel}</span><br><small style="font-size:0.75rem; display:block; margin-top:4px; color:#555;">${ac.desc}</small>`;
+          tr.appendChild(tdStatus);
+          
+          const tdProofs = document.createElement("td");
+          tdProofs.style.whiteSpace = "pre-wrap";
+          let proofsContent = evaluation.proofs || "";
+          
+          const traces = getAcTraces(ac.id);
+          if (traces.length > 0) {
+            if (proofsContent) proofsContent += "\n\n";
+            proofsContent += "Traces de réalisation :\n" + traces.map((t, i) => {
+              const urlText = t.url ? ` (${t.url})` : "";
+              return `${i + 1}. ${t.title}${urlText}`;
+            }).join("\n");
+          }
+          
+          tdProofs.innerText = proofsContent || "(Aucune preuve rédigée)";
+          tr.appendChild(tdProofs);
+          
+          tableBody.appendChild(tr);
+        });
+      });
+      
+      window.print();
+    }
+  </script>
+</body>
+</html>
